@@ -20,6 +20,7 @@ const ColorPage = () => {
   const [status, setStatus] = useState('idle'); // idle | starting | live | paused | denied | unsupported | photo
   const [color, setColor] = useState(null);
   const [autoSpeak, setAutoSpeak] = useState(true);
+  const [photoUrl, setPhotoUrl] = useState(null);
   const supported = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
   const announce = useCallback((c, force = false) => {
@@ -36,6 +37,7 @@ const ColorPage = () => {
 
   const start = async () => {
     if (!supported) { setStatus('unsupported'); return; }
+    if (photoUrl) { URL.revokeObjectURL(photoUrl); setPhotoUrl(null); }
     setStatus('starting');
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
@@ -90,9 +92,11 @@ const ColorPage = () => {
       const size = Math.round(Math.min(cv.width, cv.height) * 0.15);
       const c = nameColor(sampleRegion(ctx, Math.round(cv.width / 2 - size / 2), Math.round(cv.height / 2 - size / 2), size));
       setColor(c); setStatus('photo'); announce(c, true);
-      URL.revokeObjectURL(img.src);
     };
-    img.src = URL.createObjectURL(file);
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    const url = URL.createObjectURL(file);
+    setPhotoUrl(url);
+    img.src = url;
   };
 
   const matches = color
@@ -117,12 +121,19 @@ const ColorPage = () => {
                 <div className="w-[18%] aspect-square rounded-2xl border-4 border-white shadow-[0_0_0_4px_rgba(0,0,0,0.6)]" />
               </div>
             )}
-            {!live && (
+            {status === 'photo' && photoUrl && (
+              <>
+                <img src={photoUrl} alt="Foto que subiste" className="absolute inset-0 w-full h-full object-cover" />
+                <div className="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+                  <div className="w-[18%] aspect-square rounded-2xl border-4 border-white shadow-[0_0_0_4px_rgba(0,0,0,0.6)]" />
+                </div>
+              </>
+            )}
+            {!live && status !== 'photo' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center text-surface">
                 <Camera className="w-14 h-14" aria-hidden="true" />
                 {status === 'denied' && <p role="alert" className="text-lg font-bold">No pudimos usar la cámara. Revisa el permiso del navegador o sube una foto.</p>}
                 {status === 'unsupported' && <p role="alert" className="text-lg font-bold">Este navegador no permite usar la cámara aquí. Sube una foto.</p>}
-                {status === 'photo' && <p className="text-lg font-bold">Analizamos el centro de tu foto.</p>}
                 {(status === 'idle' || status === 'starting') && <p className="text-lg font-bold">La cámara está apagada.</p>}
               </div>
             )}
