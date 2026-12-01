@@ -4,38 +4,44 @@
 
 @layer base {
   :root {
-    /* Paleta verificada con WCAG 2.1 (texto >= 4.5:1, componentes >= 3:1) */
-    --color-primary: #4f46e5;        /* 6.29:1 con texto blanco */
-    --color-primary-hover: #4338ca;
-    --color-on-primary: #ffffff;     /* texto/íconos sobre botones de color */
-    --color-secondary: #0369a1;      /* antes #0ea5e9 (2.77:1) -> 5.93:1 */
-    --color-background: #f8fafc;
+    /* Identidad ParaTodos. Contrastes verificados con WCAG 2.1 AA.
+       Azul cobalto + ámbar: pareja que se distingue en protanopia, deuteranopia
+       y tritanopia (en esta última por la gran diferencia de luminosidad). */
+    --color-primary: #2344b8;        /* cobalto: 7.9:1 con blanco */
+    --color-primary-hover: #1a3591;
+    --color-on-primary: #ffffff;
+    --color-accent: #f2a93b;         /* ámbar de etiqueta: solo como fondo */
+    --color-on-accent: #15203b;      /* tinta sobre ámbar: 8.6:1 */
+    --color-secondary: #15203b;
+    --color-background: #f2f4f8;
     --color-surface: #ffffff;
-    --color-surface-hover: #f1f5f9;
-    --color-text: #0f172a;
-    --color-text-muted: #475569;     /* 7.24:1 */
-    --color-border: #cbd5e1;         /* separadores decorativos */
-    --color-border-strong: #64748b;  /* bordes de controles: 4.76:1 (antes 1.18:1) */
-    --color-error: #b91c1c;          /* antes #ef4444 (3.76:1) -> 6.47:1 */
-    --color-success: #15803d;        /* 5.02:1 */
+    --color-surface-hover: #e8ecf3;
+    --color-text: #15203b;           /* tinta: 15.9:1 */
+    --color-text-muted: #4a5468;     /* 7.4:1 */
+    --color-border: #c9d0dc;         /* separadores decorativos */
+    --color-border-strong: #5b6475;  /* bordes de controles: 5.6:1 */
+    --color-error: #b3261e;
+    --color-success: #1d6b3a;
   }
 
   /* High Contrast Mode Variables */
   .dark {
-    /* Alto contraste real: fondo negro, texto blanco y botones claros con texto negro */
-    --color-primary: #a5b4fc;        /* como texto sobre negro: 10.7:1 */
-    --color-primary-hover: #c7d2fe;
-    --color-on-primary: #000000;     /* antes blanco sobre #818cf8 (2.98:1) */
-    --color-secondary: #7dd3fc;
+    /* Alto contraste: negro, blanco y botones claros con texto negro */
+    --color-primary: #b9c8ff;
+    --color-primary-hover: #dbe3ff;
+    --color-on-primary: #000000;
+    --color-accent: #ffc766;
+    --color-on-accent: #000000;
+    --color-secondary: #ffffff;
     --color-background: #000000;
-    --color-surface: #0b0f19;
-    --color-surface-hover: #1e293b;
+    --color-surface: #0d1017;
+    --color-surface-hover: #1f2633;
     --color-text: #ffffff;
-    --color-text-muted: #e2e8f0;
-    --color-border: #475569;
-    --color-border-strong: #cbd5e1;  /* antes 1.72:1 */
-    --color-error: #fca5a5;
-    --color-success: #86efac;
+    --color-text-muted: #e3e7ee;
+    --color-border: #4b5566;
+    --color-border-strong: #cfd6e2;
+    --color-error: #ffaaa3;
+    --color-success: #8ee0a8;
   }
 
   /* Foco siempre visible y de alto contraste para navegación por teclado */
@@ -43,6 +49,9 @@
     outline: 3px solid var(--color-primary);
     outline-offset: 3px;
   }
+
+  html { font-feature-settings: "ss01" 0; }
+  h1, h2, h3 { letter-spacing: -0.01em; }
 
   body {
     @apply bg-background text-text transition-colors duration-300 antialiased selection:bg-primary selection:text-onPrimary;
@@ -101,3 +110,40 @@
 
 /* El contenedor principal recibe foco al cambiar de página; no necesita contorno */
 #contenido:focus { outline: none; }
+
+@layer components {
+/* Etiqueta colgante: elemento de identidad. Muesca + perforación para el cordón */
+.tag {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.9rem 0.35rem 1.6rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  border-radius: 0.375rem;
+  clip-path: polygon(0.7rem 0, 100% 0, 100% 100%, 0.7rem 100%, 0 50%);
+}
+.tag::before {
+  content: '';
+  position: absolute;
+  left: 0.65rem;
+  top: 50%;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: -0.225rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1.5px var(--color-on-accent);
+}
+.tag-light {
+  background: var(--color-surface);
+  color: var(--color-text);
+  clip-path: none;
+  border: 2px solid var(--color-border-strong);
+  border-radius: 999px;
+  padding-left: 0.9rem;
+}
+.tag-light::before { display: none; }
+}

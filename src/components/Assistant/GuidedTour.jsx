@@ -1,28 +1,33 @@
 import { useEffect, useState } from 'react';
-import { HelpCircle, X, ArrowRight, ArrowLeft, Check, Volume2 } from 'lucide-react';
+import { X, ArrowRight, ArrowLeft, Check, Volume2 } from 'lucide-react';
 import useAccessibilityStore from '../../store/accessibilityStore';
+import useAssistantStore from '../../store/assistantStore';
 import useFocusTrap from '../../hooks/useFocusTrap';
 import { canSpeak, speak, stopSpeaking } from '../../utils/speech';
 
 const STEPS = [
   { title: 'Bienvenido a ParaTodos', content: 'Te mostramos en 6 pasos cómo encontrar y comprar una prenda. Puedes salir cuando quieras con «Saltar» o la tecla Escape.' },
-  { title: 'Buscar', content: 'Arriba está el buscador. Escribe, por ejemplo, «polo negro», o toca el micrófono y dilo en voz alta. Siempre verás qué entendimos y cuántas prendas encontramos.' },
-  { title: 'Accesibilidad', content: 'Abajo a la izquierda está el botón «Accesibilidad». Ahí puedes agrandar el texto hasta 175 %, activar alto contraste, ajustar los colores para daltonismo o pedir que leamos en voz alta.' },
-  { title: 'Filtrar por color', content: 'En el catálogo puedes filtrar por color usando su nombre (Negro, Azul, Rojo…). Cada prenda muestra su color escrito, no solo la imagen.' },
+  { title: 'Pídelo con tus palabras', content: 'Abajo a la derecha está «Pregúntale al asistente». También se abre con la tecla A. Dile, por ejemplo, «quiero un polo negro talla M» escribiendo o con el micrófono, y te responderá en voz alta.' },
+  { title: 'Accesibilidad', content: 'Abajo a la izquierda está el botón «Accesibilidad». Ahí puedes agrandar el texto hasta 175 %, activar alto contraste, ajustar los colores para daltonismo o pedir que leamos en voz alta. También puedes pedírselo al asistente: «pon la letra más grande».' },
+  { title: 'Colores con nombre', content: 'Cada prenda lleva una etiqueta con el nombre de su color. En el catálogo puedes filtrar por color, y en cada prenda te explicamos cómo es el color y con qué combina. Con «Identificar color» la cámara te dice el color de una prenda que ya tienes.' },
   { title: 'Elegir color y talla', content: 'Abre una prenda, elige color y talla. Las tallas agotadas aparecen tachadas con la palabra «Agotada». No podrás agregar al carrito sin elegir talla.' },
   { title: 'Carrito y pago', content: 'El carrito está arriba a la derecha. Puedes cambiar cantidades, eliminar o deshacer. El pago tiene 3 pasos: entrega, pago y revisión.' },
 ];
 const SEEN_KEY = 'paratodos-guia-vista';
 
 const GuidedTour = () => {
-  const [isOpen, setIsOpen] = useState(() => {
-    try { return !localStorage.getItem(SEEN_KEY); } catch { return false; }
-  });
+  const { tourOpen, startTour, endTour } = useAssistantStore();
+  const isOpen = tourOpen;
   const [step, setStep] = useState(0);
   const { reducedMotion, voiceFeedback } = useAccessibilityStore();
 
+  // Primera visita: la guía se abre sola una vez
+  useEffect(() => {
+    try { if (!localStorage.getItem(SEEN_KEY)) startTour(); } catch { /* sin almacenamiento */ }
+  }, [startTour]);
+
   const close = () => {
-    setIsOpen(false);
+    endTour();
     setStep(0);
     stopSpeaking();
     try { localStorage.setItem(SEEN_KEY, '1'); } catch { /* sin almacenamiento */ }
@@ -33,17 +38,8 @@ const GuidedTour = () => {
     if (isOpen && voiceFeedback) speak(`${STEPS[step].title}. ${STEPS[step].content}`);
   }, [isOpen, step, voiceFeedback]);
 
-  if (!isOpen) {
-    return (
-      <button
-        onClick={() => setIsOpen(true)}
-        className="fixed bottom-4 right-4 z-40 bg-secondary text-onPrimary min-h-[52px] pl-4 pr-5 rounded-full shadow-lg hover:opacity-90 flex items-center gap-2 font-bold"
-      >
-        <HelpCircle className="w-6 h-6" aria-hidden="true" />
-        Guía
-      </button>
-    );
-  }
+  // Ya no hay botón flotante propio: la guía se abre desde el asistente («¿Cómo compro?»)
+  if (!isOpen) return null;
 
   const last = step === STEPS.length - 1;
   return (

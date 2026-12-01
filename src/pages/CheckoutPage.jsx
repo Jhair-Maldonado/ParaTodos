@@ -13,6 +13,7 @@ import {
 import { Link } from 'react-router-dom';
 import useCartStore from '../store/cartStore';
 import useAccessibilityStore from '../store/accessibilityStore';
+import { reportUsabilityError } from '../store/evaluationStore';
 
 const MOCK_SAVED_ADDRESS = {
   id: 'addr-1',
@@ -77,6 +78,7 @@ const CheckoutPage = () => {
       
       if (Object.keys(newErrors).length > 0) {
         setErrors(newErrors);
+        reportUsabilityError();
         setTimeout(() => errorRef.current?.focus(), 50);
         return;
       }
@@ -91,6 +93,7 @@ const CheckoutPage = () => {
     e.preventDefault();
     if (!selectedPaymentId) {
       setErrors({ payment: 'Selecciona un método de pago antes de continuar.' });
+      reportUsabilityError();
       setTimeout(() => errorRef.current?.focus(), 50);
       return;
     }
@@ -578,13 +581,13 @@ const CheckoutPage = () => {
             {/* Lista minimalista de ítems */}
             <ul className="space-y-4 mb-6">
               {items.map((item) => (
-                <li key={item.cartItemId} className="flex justify-between items-start gap-4">
-                  <div className="flex gap-3">
+                <li key={item.cartItemId} className="flex flex-wrap justify-between items-start gap-x-4 gap-y-1">
+                  <div className="flex gap-3 min-w-0 flex-1">
                     <span className="font-bold text-textMuted bg-background border border-border rounded-lg w-8 h-8 flex items-center justify-center shrink-0 text-sm">
                       {item.quantity}
                     </span>
                     <div className="min-w-0">
-                      <p className="font-bold text-text truncate">{item.name}</p>
+                      <p className="font-bold text-text">{item.name}</p>
                       <p className="text-sm text-textMuted">Talla {item.selectedSize} · {item.colorText}</p>
                     </div>
                   </div>

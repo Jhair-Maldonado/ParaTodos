@@ -1,3 +1,4 @@
+import Logo from '../Brand/Logo';
 
 import { Link } from 'react-router-dom';
 
@@ -7,9 +8,7 @@ const Footer = () => {
       <div className="container mx-auto px-4 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="md:col-span-1">
-            <Link to="/" className="text-2xl font-extrabold text-primary tracking-tight">
-              ParaTodos
-            </Link>
+            <Link to="/" aria-label="ParaTodos, ir al inicio"><Logo /></Link>
             <p className="mt-4 text-textMuted leading-relaxed">
               ParaTodos. Diseñamos experiencias de compra sin barreras, 
               con herramientas integradas para daltónicos y personas con dificultades visuales.
@@ -28,7 +27,7 @@ const Footer = () => {
           <div>
             <h2 className="font-bold text-lg mb-4">Ayuda</h2>
             <p className="text-textMuted">
-              Usa el botón «Guía» (abajo a la derecha) para ver paso a paso cómo comprar.
+              Pulsa la tecla A o «Pregúntale al asistente» (abajo a la derecha). Dile «¿cómo compro?» para ver la guía paso a paso.
             </p>
           </div>
 

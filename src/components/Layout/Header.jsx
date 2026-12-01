@@ -6,6 +6,7 @@ import useAuthStore from '../../store/authStore';
 import useAccessibilityStore from '../../store/accessibilityStore';
 import useSpeechRecognition from '../../hooks/useSpeechRecognition';
 import { speak } from '../../utils/speech';
+import Logo from '../Brand/Logo';
 
 // Buscador único (antes había dos copias casi idénticas: escritorio y móvil)
 const SearchForm = ({ id, compact, onDone }) => {
@@ -109,9 +110,9 @@ const Header = () => {
   const closeMobileSearch = () => setIsMobileSearchOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-surface border-b-2 border-border shadow-sm">
+    <header className="relative w-full bg-surface border-b-2 border-border shadow-sm">
       <div className="container mx-auto px-4 min-h-[5rem] py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
           <button
             className={`p-3 -ml-3 rounded-lg hover:bg-surfaceHover ${narrow}`}
             aria-label="Menú principal"
@@ -121,16 +122,17 @@ const Header = () => {
           >
             {isMobileMenuOpen ? <X className="w-6 h-6 text-text" aria-hidden="true" /> : <Menu className="w-6 h-6 text-text" aria-hidden="true" />}
           </button>
-          <Link to="/" className="text-2xl font-extrabold text-primary tracking-tight">ParaTodos</Link>
+          <Link to="/" aria-label="ParaTodos, ir al inicio"><Logo /></Link>
         </div>
 
         <nav aria-label="Principal" className={`${wide} items-center gap-6`}>
           <NavLink to="/" end className={navClass}>Inicio</NavLink>
           <NavLink to="/catalog" className={navClass}>Catálogo</NavLink>
+          <NavLink to="/color" className={navClass}>Identificar color</NavLink>
           {!simplifiedMode && <NavLink to="/about" className={navClass}>Nosotros</NavLink>}
         </nav>
 
-        <div className="flex flex-wrap items-center gap-1 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-0 sm:gap-3">
           {!compact && <div className="hidden lg:block"><SearchForm id="desktop-search" /></div>}
 
           <button
@@ -179,7 +181,7 @@ const Header = () => {
 
       {isMobileMenuOpen && (
         <nav id="mobile-nav" aria-label="Principal" className={`${narrow} absolute top-full left-0 w-full bg-surface border-b-2 border-border shadow-md flex flex-col p-4`}>
-          {[['/', 'Inicio'], ['/catalog', 'Catálogo'], ...(!simplifiedMode ? [['/about', 'Nosotros']] : [])].map(([to, label]) => (
+          {[['/', 'Inicio'], ['/catalog', 'Catálogo'], ['/color', 'Identificar color'], ...(!simplifiedMode ? [['/about', 'Nosotros']] : [])].map(([to, label]) => (
             <NavLink key={to} to={to} end={to === '/'} onClick={() => setIsMobileMenuOpen(false)}
               className={({ isActive }) => `p-4 text-lg font-semibold rounded-lg ${isActive ? 'bg-primary/10 text-text border-l-4 border-primary' : 'text-text hover:bg-surfaceHover'}`}>
               {label}
