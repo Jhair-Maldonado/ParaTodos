@@ -8,6 +8,8 @@ import CheckoutPage from './pages/CheckoutPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AboutPage from './pages/AboutPage';
+import ColorPage from './pages/ColorPage';
+import EvaluationPage from './pages/EvaluationPage';
 
 function App() {
   return (
@@ -21,6 +23,8 @@ function App() {
           <Route path="login" element={<LoginPage />} />
           <Route path="register" element={<RegisterPage />} />
           <Route path="about" element={<AboutPage />} />
+          <Route path="color" element={<ColorPage />} />
+          <Route path="evaluacion" element={<EvaluationPage />} />
           <Route path="*" element={
             <div className="container mx-auto px-4 py-24 text-center">
               <h1 className="text-4xl font-bold mb-4">Página no encontrada</h1>

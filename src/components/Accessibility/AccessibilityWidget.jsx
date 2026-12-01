@@ -27,6 +27,13 @@ const AccessibilityWidget = () => {
   const { colorBlindMode, highContrast, fontScale, reducedMotion, simplifiedMode, voiceFeedback } = a11y;
   const panelRef = useFocusTrap(isOpen, () => setIsOpen(false));
 
+  // El asistente puede abrir este panel («no distingo los colores»)
+  useEffect(() => {
+    const onOpen = () => setIsOpen(true);
+    window.addEventListener('paratodos:open-a11y', onOpen);
+    return () => window.removeEventListener('paratodos:open-a11y', onOpen);
+  }, []);
+
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', highContrast);
@@ -130,12 +137,12 @@ const AccessibilityWidget = () => {
       {/* El botón se mantiene siempre visible y con texto (antes solo un ícono de ojo que desaparecía al abrir) */}
       <button
         onClick={() => setIsOpen((v) => !v)}
-        className="bg-primary text-onPrimary min-h-[52px] pl-4 pr-5 rounded-full shadow-lg hover:bg-primaryHover flex items-center gap-2 font-bold"
+        className="bg-primary text-onPrimary min-h-[56px] w-[calc(50vw-1.25rem)] sm:w-auto pl-3 pr-3 sm:pl-4 sm:pr-5 py-2 rounded-[1.75rem] shadow-premium hover:bg-primaryHover flex items-center gap-2 font-bold text-base sm:text-lg leading-tight text-left"
         aria-expanded={isOpen}
         aria-controls="a11y-panel"
       >
-        <Eye className="w-6 h-6" aria-hidden="true" />
-        Accesibilidad
+        <Eye className="w-6 h-6 shrink-0" aria-hidden="true" />
+        <span className="min-w-0">Accesibilidad</span>
       </button>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { X } from 'lucide-react';
 import AccessibleFilters from '../components/Search/AccessibleFilters';
@@ -8,6 +8,8 @@ import useAccessibilityStore from '../store/accessibilityStore';
 import { matchesSearch } from '../utils/search';
 import { familiesInCatalog, productFamilies } from '../utils/colors';
 import { speak } from '../utils/speech';
+import useAssistantStore from '../store/assistantStore';
+import { reportUsabilityError } from '../store/evaluationStore';
 
 const DEFAULTS = { color: 'Todos', category: 'Todas', size: 'Todas', price: 0, rating: 0 };
 
@@ -16,7 +18,22 @@ const CatalogPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const search = searchParams.get('search') || '';
   const viaVoice = searchParams.get('voz') === '1';
-  const [values, setValues] = useState(DEFAULTS);
+  const suggest = useAssistantStore((s) => s.suggest);
+  // Los filtros viven en la URL: se pueden compartir, recargar y el asistente puede aplicarlos
+  const values = {
+    color: searchParams.get('color') || DEFAULTS.color,
+    category: searchParams.get('tipo') || DEFAULTS.category,
+    size: searchParams.get('talla') || DEFAULTS.size,
+    price: Number(searchParams.get('precio')) || DEFAULTS.price,
+    rating: Number(searchParams.get('calificacion')) || DEFAULTS.rating,
+  };
+  const PARAM = { color: 'color', category: 'tipo', size: 'talla', price: 'precio', rating: 'calificacion' };
+  const setFilter = (id, v) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('voz');
+    if (v === DEFAULTS[id]) next.delete(PARAM[id]); else next.set(PARAM[id], v);
+    setSearchParams(next);
+  };
 
   // Opciones derivadas de los datos: antes la lista de categorías estaba fija
   // y dejaba fuera Poleras, Vestidos, Casacas, Polos, Faldas, Shorts y Chompas.
@@ -49,7 +66,14 @@ const CatalogPage = () => {
   );
 
   const hasActive = !!search || Object.keys(DEFAULTS).some((k) => values[k] !== DEFAULTS[k]);
-  const summary = `${results.length === 0 ? 'No encontramos prendas' : `${results.length} ${results.length === 1 ? 'prenda encontrada' : 'prendas encontradas'}`}${search ? ` para «${search}»` : ''}`;
+  const activeText = [
+    values.category !== DEFAULTS.category && values.category.toLowerCase(),
+    values.color !== DEFAULTS.color && `color ${values.color.toLowerCase()}`,
+    values.size !== DEFAULTS.size && `talla ${values.size}`,
+    values.price !== DEFAULTS.price && `hasta S/ ${values.price}`,
+    values.rating !== DEFAULTS.rating && `${values.rating} estrellas o más`,
+  ].filter(Boolean).join(', ');
+  const summary = `${results.length === 0 ? 'No encontramos prendas' : `${results.length} ${results.length === 1 ? 'prenda encontrada' : 'prendas encontradas'}`}${search ? ` para «${search}»` : ''}${activeText ? ` (${activeText})` : ''}`;
 
   // Retroalimentación auditiva: si la búsqueda se hizo por voz (o el usuario lo activó), se lee el resultado
   useEffect(() => {
@@ -57,9 +81,16 @@ const CatalogPage = () => {
     const first = results.slice(0, 3).map((p) => `${p.name}, color ${p.colorText}, ${p.price.toFixed(2)} soles`).join('. ');
     speak(`${summary}. ${first}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search, values, viaVoice]);
+  }, [searchParams.toString()]);
 
-  const reset = () => { setValues(DEFAULTS); setSearchParams({}); };
+  // Ayuda proactiva: si no hay resultados, el asistente se ofrece sin que el usuario lo busque
+  useEffect(() => {
+    if (results.length === 0) reportUsabilityError();
+    if (results.length === 0) suggest('No encontraste nada. Dime con tus palabras qué prenda buscas y te ayudo.');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [results.length === 0]);
+
+  const reset = () => setSearchParams({});
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -75,7 +106,7 @@ const CatalogPage = () => {
       <AccessibleFilters
         filters={filters}
         values={values}
-        onChange={(id, v) => setValues((prev) => ({ ...prev, [id]: v }))}
+        onChange={setFilter}
         onReset={reset}
         hasActive={hasActive}
       />
@@ -85,7 +116,7 @@ const CatalogPage = () => {
         <p role="status" aria-live="polite" className="text-lg font-bold text-text">{summary}</p>
         {search && (
           <button
-            onClick={() => setSearchParams({})}
+            onClick={() => { const n = new URLSearchParams(searchParams); n.delete('search'); n.delete('voz'); setSearchParams(n); }}
             className="inline-flex items-center gap-1 min-h-[44px] px-4 rounded-full border-2 border-borderStrong font-bold hover:border-primary"
           >
             <X className="w-4 h-4" aria-hidden="true" /> Quitar búsqueda «{search}»

@@ -8,7 +8,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Outfit', 'sans-serif'],
+        sans: ['"Atkinson Hyperlegible Next"', '"Atkinson Hyperlegible"', 'system-ui', 'sans-serif'],
       },
       colors: {
         primary: "color-mix(in srgb, var(--color-primary) calc(<alpha-value> * 100%), transparent)",
@@ -23,11 +23,13 @@ export default {
         border: "color-mix(in srgb, var(--color-border) calc(<alpha-value> * 100%), transparent)",
         borderStrong: "color-mix(in srgb, var(--color-border-strong) calc(<alpha-value> * 100%), transparent)",
         success: "color-mix(in srgb, var(--color-success) calc(<alpha-value> * 100%), transparent)",
+        accent: "color-mix(in srgb, var(--color-accent) calc(<alpha-value> * 100%), transparent)",
+        onAccent: "color-mix(in srgb, var(--color-on-accent) calc(<alpha-value> * 100%), transparent)",
         error: "color-mix(in srgb, var(--color-error) calc(<alpha-value> * 100%), transparent)",
       },
       boxShadow: {
-        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.07)',
-        'premium': '0 20px 40px -15px rgba(0,0,0,0.05)',
+        'premium': '0 1px 0 rgba(21,32,59,0.08), 0 8px 24px -12px rgba(21,32,59,0.18)',
+        'tag': '0 2px 0 rgba(21,32,59,0.18)',
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-out',

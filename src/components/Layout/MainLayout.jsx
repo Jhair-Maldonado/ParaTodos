@@ -4,16 +4,20 @@ import Header from './Header';
 import Footer from './Footer';
 import AccessibilityWidget from '../Accessibility/AccessibilityWidget';
 import GuidedTour from '../Assistant/GuidedTour';
+import ShoppingAssistant from '../Assistant/ShoppingAssistant';
+import EvalBanner from '../Evaluation/EvalBanner';
+import useAssistantStore from '../../store/assistantStore';
 import CartDrawer from '../Cart/CartDrawer';
 import useAccessibilityStore from '../../store/accessibilityStore';
 
 const TITLES = {
   '/': 'Inicio', '/catalog': 'Catálogo', '/checkout': 'Pago', '/login': 'Iniciar sesión',
-  '/register': 'Crear cuenta', '/about': 'Nosotros',
+  '/register': 'Crear cuenta', '/about': 'Nosotros', '/color': 'Identificar color', '/evaluacion': 'Evaluación',
 };
 
 const MainLayout = () => {
   const { colorBlindMode } = useAccessibilityStore();
+  const openAssistant = useAssistantStore((s) => s.open);
   const { pathname } = useLocation();
   const mainRef = useRef(null);
   const firstRender = useRef(true);
@@ -34,11 +38,15 @@ const MainLayout = () => {
   return (
     <div className="min-h-screen flex flex-col relative">
       <a href="#contenido" className="skip-link">Saltar al contenido</a>
+      <button type="button" className="skip-link" onClick={() => openAssistant()}>Abrir el asistente de compra (tecla A)</button>
 
       {/* El encabezado va primero en el orden del DOM: antes estaba al final y el teclado
           y el lector de pantalla recorrían toda la página antes de llegar al menú. */}
       <div style={filterStyle} className="flex-grow flex flex-col">
-        <Header />
+        <div className="sticky top-0 z-40">
+          <EvalBanner />
+          <Header />
+        </div>
         <main id="contenido" ref={mainRef} tabIndex={-1} className="flex-grow pb-28 outline-none">
           <Outlet />
         </main>
@@ -47,6 +55,7 @@ const MainLayout = () => {
 
       <div style={{ ...filterStyle, position: 'fixed', inset: 0, pointerEvents: 'none', zIndex: 50 }}>
         <div style={{ pointerEvents: 'auto' }}><AccessibilityWidget /></div>
+        <div style={{ pointerEvents: 'auto' }}><ShoppingAssistant /></div>
         <div style={{ pointerEvents: 'auto' }}><GuidedTour /></div>
         <div style={{ pointerEvents: 'auto' }}><CartDrawer /></div>
       </div>

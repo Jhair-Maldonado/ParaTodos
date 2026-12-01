@@ -1,10 +1,15 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, ShoppingCart, AlertCircle, Volume2 } from 'lucide-react';
+import { ArrowLeft, Check, ShoppingCart, AlertCircle, Volume2, Palette } from 'lucide-react';
 import { allProducts } from '../data/products';
 import useCartStore from '../store/cartStore';
 import useAccessibilityStore from '../store/accessibilityStore';
 import { speak, canSpeak } from '../utils/speech';
+import useAssistantStore from '../store/assistantStore';
+import Garment from '../components/Catalog/Garment';
+import { colorInfo } from '../data/colorInfo';
+import { productFamilies } from '../utils/colors';
+import { reportUsabilityError } from '../store/evaluationStore';
 
 const ProductDetailPage = () => {
   const { id } = useParams();
@@ -43,12 +48,31 @@ const ProductDetailPage = () => {
     }
   }, [selectedSize, addedSuccess]);
 
+  const { setContext, suggest } = useAssistantStore();
+
+  // El asistente puede consultar y actuar sobre la prenda que se está viendo
+  useEffect(() => {
+    if (!product) return undefined;
+    setContext({
+      type: 'product', product, selectedColor, selectedSize,
+      selectColor: setSelectedColor,
+      selectSize: (name) => {
+        const size = product.sizes.find((s) => s.name === name);
+        if (size && size.available !== false) { setSelectedSize(size); return size; }
+        return null;
+      },
+    });
+    return () => setContext(null);
+  }, [product, selectedColor, selectedSize, setContext]);
+
   if (!product) return null;
 
-  const handleAddToCart = () => {
-    if (!selectedSize) {
+  const handleAddToCart = (size = selectedSize) => {
+    if (!size) {
       setError('Selecciona una talla antes de agregar el producto al carrito.');
-      return;
+      suggest('¿No sabes qué talla elegir? Pregúntame qué tallas quedan.');
+      reportUsabilityError();
+      return false;
     }
 
     // Add to cart store
@@ -57,12 +81,19 @@ const ProductDetailPage = () => {
       // Overwrite the color/size for the cart item
       colorText: selectedColor.name,
       imageColor: selectedColor.class,
-      selectedSize: selectedSize.name,
+      selectedSize: size.name,
     });
-    
+
     setAddedSuccess(true);
-    if (voiceFeedback) speak(`Agregaste ${product.name}, color ${selectedColor.name}, talla ${selectedSize.name}, al carrito.`);
+    if (voiceFeedback) speak(`Agregaste ${product.name}, color ${selectedColor.name}, talla ${size.name}, al carrito.`);
+    return true;
   };
+
+  const info = colorInfo(selectedColor?.name);
+  // Prendas de otro tipo cuyo color combina con el elegido
+  const matches = allProducts
+    .filter((p) => p.category !== product.category && productFamilies(p).some((f) => info.goesWith.includes(f)))
+    .slice(0, 3);
 
   // Descripción hablada: nombre, precio, color elegido y tallas disponibles/agotadas
   const readAloud = () => {
@@ -88,16 +119,10 @@ const ProductDetailPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
         {/* Columna Izquierda: Visual del Producto */}
-        <section aria-label="Imagen de referencia del producto">
-          <div 
-            className={`w-full aspect-[4/5] rounded-3xl ${selectedColor ? selectedColor.class : product.imageColor} flex items-center justify-center p-8 border border-border shadow-premium transition-colors duration-300 relative overflow-hidden`}
-          >
-            {/* Visual decorativo */}
-            <div aria-hidden="true" className="absolute inset-0 w-full h-full flex items-start justify-start p-6">
-              <span className="bg-surface text-text font-bold text-xl px-4 py-2 rounded-full shadow">
-                {selectedColor?.name}
-              </span>
-            </div>
+        <section aria-label="Imagen de referencia del producto" className="lg:sticky lg:top-28 self-start">
+          <div className="relative w-full aspect-[4/5] rounded-3xl bg-surface border-2 border-border flex items-center justify-center p-10">
+            <span className="tag absolute top-5 left-5 text-lg" aria-hidden="true">{selectedColor?.name}</span>
+            <Garment product={product} colorName={selectedColor?.name} className="w-full h-full" />
           </div>
         </section>
 
@@ -138,12 +163,12 @@ const ProductDetailPage = () => {
                       aria-pressed={isSelected}
                       className={`relative flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all ${
                         isSelected 
-                          ? 'border-primary bg-primary/5 shadow-md' 
-                          : 'border-border bg-surface hover:border-primary/50 hover:bg-surfaceHover'
+                          ? 'border-primary bg-primary/10'
+                          : 'border-borderStrong bg-surface hover:border-primary hover:bg-surfaceHover'
                       }`}
                     >
-                      <span className={`w-6 h-6 rounded-full border border-border shadow-inner ${color.class}`} aria-hidden="true"></span>
-                      <span className={`font-medium ${isSelected ? 'text-primary' : 'text-text'}`}>
+                      <span className="w-7 h-7 rounded-full border-2 border-borderStrong" style={{ background: colorInfo(color.name).hex }} aria-hidden="true"></span>
+                      <span className="font-bold text-text">
                         {color.name}
                       </span>
                       {/* Check mark for extra visibility beyond color/border */}
@@ -156,6 +181,15 @@ const ProductDetailPage = () => {
               </div>
             </fieldset>
           )}
+
+          {/* Sobre este color: descripción con palabras y combinaciones */}
+          <section aria-labelledby="color-about" className="mb-8 rounded-2xl border-2 border-border bg-surface p-5">
+            <h2 id="color-about" className="text-lg font-bold text-text mb-2 flex items-center gap-2">
+              <Palette className="w-5 h-5" aria-hidden="true" /> Cómo es el {selectedColor?.name?.toLowerCase()}
+            </h2>
+            <p className="text-text text-lg leading-relaxed">{info.description}</p>
+            <p className="text-textMuted mt-2"><span className="font-semibold text-text">Combina con:</span> {info.goesWith.join(', ').toLowerCase()}.</p>
+          </section>
 
           {/* Selección de Talla */}
           {product.sizes && product.sizes.length > 0 && (
@@ -214,7 +248,7 @@ const ProductDetailPage = () => {
 
           {/* Add to Cart Button */}
           <button
-            onClick={handleAddToCart}
+            onClick={() => handleAddToCart()}
             className={`w-full py-4 px-8 rounded-2xl font-bold text-xl flex items-center justify-center gap-3 transition-all mb-12 ${
               addedSuccess
                 ? 'bg-success text-onPrimary shadow-md'
@@ -254,6 +288,22 @@ const ProductDetailPage = () => {
               )}
             </div>
           </div>
+
+          {matches.length > 0 && (
+            <section aria-labelledby="combina" className="mt-8">
+              <h2 id="combina" className="text-2xl font-bold text-text mb-4">Combina con tu {selectedColor?.name?.toLowerCase()}</h2>
+              <ul className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {matches.map((m) => (
+                  <li key={m.id}>
+                    <Link to={`/product/${m.id}`} className="flex sm:flex-col items-center gap-3 p-3 rounded-2xl border-2 border-border bg-surface hover:border-primary h-full">
+                      <Garment product={m} className="w-20 h-20 sm:w-full sm:h-28 shrink-0" />
+                      <span className="text-text font-bold leading-snug">{m.name}<span className="block font-normal text-textMuted">{m.colorText}</span></span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </section>
       </div>
     </div>

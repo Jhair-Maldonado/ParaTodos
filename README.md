@@ -88,6 +88,28 @@ Rama `avance3-evaluacion-accesibilidad`. Resultado medido con axe-core 4 (WCAG 2
 | Formularios | Errores sin anunciar, sin `autocomplete` | Errores anunciados y enlazados al campo, `autocomplete`, mostrar contraseña |
 | Código | Duplicados (dos buscadores, dos formularios de auth, cuatro modales de filtro, dos formatos de datos de producto), archivos de plantilla sin uso | Componentes únicos (`SearchForm`, `AuthForm`, filtros por configuración), `useFocusTrap`, utilidades `speech`, `search` y `colors` |
 
+## Proyecto final — producto completo y validado
+
+Rama `proyecto-final`. Se publica en Cloudflare al integrarse en `master`: https://paratodos.jhairmaldonadoquintana-2004.workers.dev/
+
+### Identidad visual
+- **Elemento de marca:** la etiqueta colgante de la ropa (logo, tarjetas, filtros por color). Es donde, en una tienda real, se lee el color y la talla.
+- **Paleta:** tinta `#15203B`, cobalto `#2344B8`, ámbar `#F2A93B`, fondo `#F2F4F8`. Azul + ámbar se distinguen en los tres tipos de daltonismo. Todo el texto ≥ 4,5:1.
+- **Tipografía:** Atkinson Hyperlegible Next (Braille Institute), diseñada para baja visión.
+- **Ilustraciones:** 12 siluetas de prendas en SVG pintadas con el color elegido (sustituyen los bloques de color).
+
+### Innovación
+| Función | Para quién | Cómo se accede sin buscar un ícono |
+| --- | --- | --- |
+| **Asistente de compra** (simulado por reglas, sin servidor): entiende «quiero un polo negro talla M», «¿con qué combina?», «agrégalo en talla L», «pon la letra más grande», «llévame a pagar»; responde en voz alta | Baja visión, poca experiencia digital | Barra fija con texto, tecla **A**, segundo enlace del tabulador y aparición proactiva cuando hay un error |
+| **Identificar color con la cámara**: dice en voz alta el color de una prenda propia y sugiere prendas que combinan. Procesado en el dispositivo | Daltonismo | Sin apuntar a un punto exacto: analiza el centro y habla cuando el color cambia. Alternativa con foto |
+| **Descripción de cada color** y «combina con» en el detalle | Daltonismo | Siempre visible junto al selector de color |
+| **Modo evaluación** (`/evaluacion`): cronometra tareas, cuenta errores, aplica facilidad 1–5 y SUS, exporta CSV | Equipo del proyecto | — |
+
+### Verificación
+- axe-core 4 (WCAG 2.0/2.1/2.2 A-AA + buenas prácticas): **0 incumplimientos** en 8 pantallas × 2 modos y con el asistente abierto.
+- Sin desplazamiento horizontal con texto al 175 % en 390 px y 1366 px.
+
 ---
 
 _Nota: Funcionalidades como el SpeechRecognition y el procesamiento final de pago son mocks de UI desarrollados expresamente para fines académicos en demostración de Interacción Hombre-Máquina._

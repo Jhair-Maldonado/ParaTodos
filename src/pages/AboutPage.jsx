@@ -1,4 +1,4 @@
-import { Heart, Eye, Users, GraduationCap, Mic, Layout, Zap, ArrowRight, Accessibility } from 'lucide-react';
+import { Heart, Eye, Users, GraduationCap, ArrowRight, Accessibility, MessageCircle, Camera, Tags } from 'lucide-react';
 import useAccessibilityStore from '../store/accessibilityStore';
 import { Link } from 'react-router-dom';
 
@@ -49,15 +49,15 @@ const AboutPage = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <FeatureCard icon={Eye} title="Modos adaptados para daltonismo" desc="Filtros especializados." />
-            <FeatureCard icon={Zap} title="Alto contraste" desc="Mejora la legibilidad." />
-            <FeatureCard icon={Layout} title="Navegación simplificada" desc="Menos distracciones." />
-            <FeatureCard icon={Mic} title="Búsqueda por voz" desc="Dilo en voz alta y escucha los resultados." />
+            <FeatureCard icon={Tags} title="Colores con nombre" desc="Etiqueta, descripción y combinaciones en cada prenda." />
+            <FeatureCard icon={MessageCircle} title="Asistente de compra" desc="Pide con tu voz o escribiendo. Tecla A." />
+            <FeatureCard icon={Camera} title="Identificar color" desc="Tu cámara te dice el color de tu ropa." />
+            <FeatureCard icon={Eye} title="Ajuste para daltonismo" desc="Corrección de color verificada." />
           </div>
           
           {!simplifiedMode && (
             <div className="mt-8 text-center text-textMuted text-sm font-medium">
-              * También incluye: Ajuste del tamaño del texto, movimiento reducido, asistencia guiada y descripciones textuales de los colores.
+              También incluye texto hasta 175 %, alto contraste, navegación simplificada, movimiento reducido y lectura en voz alta.
             </div>
           )}
         </div>

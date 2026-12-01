@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import useCartStore from '../../store/cartStore';
 import useAccessibilityStore from '../../store/accessibilityStore';
 import useFocusTrap from '../../hooks/useFocusTrap';
+import Garment from '../Catalog/Garment';
 import { speak } from '../../utils/speech';
 
 const CartDrawer = () => {
@@ -131,7 +132,7 @@ const CartDrawer = () => {
               {items.map((item, index) => (
                 <li key={item.cartItemId} className="flex gap-4 border border-border p-4 rounded-2xl bg-surface shadow-sm">
                   {/* Imagen Placeholder */}
-                  <div className={`w-20 h-24 sm:w-24 sm:h-28 ${item.imageColor || 'bg-gray-200'} rounded-xl flex-shrink-0 border border-border`} aria-hidden="true"></div>
+                  <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl flex-shrink-0 border-2 border-border bg-background p-2" aria-hidden="true"><Garment product={item} colorName={item.colorText} className="w-full h-full" /></div>
                   
                   {/* Detalles */}
                   <div className="flex-1 flex flex-col min-w-0">

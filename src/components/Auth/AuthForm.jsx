@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { reportUsabilityError } from '../../store/evaluationStore';
 
 // Formulario compartido por "Iniciar sesión" y "Crear cuenta" (antes eran dos copias).
 // Errores anunciados al lector de pantalla, campos marcados como inválidos y ayuda visible antes del error.
@@ -20,6 +21,7 @@ const AuthForm = ({ title, subtitle, fields, submitLabel, onSubmit, footer }) =>
       else if (f.type === 'password' && v.length < 6) found[f.id] = 'La contraseña debe tener al menos 6 caracteres.';
     });
     setErrors(found);
+    if (Object.keys(found).length) reportUsabilityError();
     if (Object.keys(found).length) {
       setTimeout(() => document.getElementById(Object.keys(found)[0])?.focus(), 30);
       return;
