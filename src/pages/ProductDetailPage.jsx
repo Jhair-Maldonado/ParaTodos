@@ -28,17 +28,16 @@ const ProductDetailPage = () => {
     if (found) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setProduct(found);
-      // Pre-select first color as default to reduce friction
+      // Se preselecciona el primer color para ahorrarle un paso al usuario.
       if (found.colors && found.colors.length > 0) {
         setSelectedColor(found.colors[0]);
       }
     } else {
-      // Product not found
       navigate('/catalog');
     }
   }, [id, navigate]);
 
-  // Clear errors when user corrects them
+  // El error desaparece en cuanto el usuario elige una talla.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (selectedSize) setError('');
@@ -75,10 +74,9 @@ const ProductDetailPage = () => {
       return false;
     }
 
-    // Add to cart store
     addItem({
       ...product,
-      // Overwrite the color/size for the cart item
+      // El carrito guarda la variante elegida, no la del producto base.
       colorText: selectedColor.name,
       imageColor: selectedColor.class,
       selectedSize: size.name,
@@ -171,7 +169,7 @@ const ProductDetailPage = () => {
                       <span className="font-bold text-text">
                         {color.name}
                       </span>
-                      {/* Check mark for extra visibility beyond color/border */}
+                      {/* El check evita depender solo del color para indicar la selección */}
                       {isSelected && (
                         <Check className="w-5 h-5 text-primary ml-1" aria-hidden="true" />
                       )}
@@ -230,7 +228,7 @@ const ProductDetailPage = () => {
             </fieldset>
           )}
 
-          {/* Error Message */}
+          {/* Mensaje de error */}
           {error && (
             <div className="mb-6 p-4 rounded-xl bg-error/10 border-l-4 border-error flex items-start gap-3" role="alert" aria-live="assertive">
               <AlertCircle className="w-6 h-6 text-error shrink-0 mt-0.5" aria-hidden="true" />
@@ -238,7 +236,7 @@ const ProductDetailPage = () => {
             </div>
           )}
 
-          {/* Success Message */}
+          {/* Mensaje de éxito */}
           {addedSuccess && (
             <div className="mb-6 p-4 rounded-xl bg-success/10 border-l-4 border-success flex items-start gap-3" role="status" aria-live="polite">
               <Check className="w-6 h-6 text-success shrink-0 mt-0.5" aria-hidden="true" />
@@ -246,7 +244,7 @@ const ProductDetailPage = () => {
             </div>
           )}
 
-          {/* Add to Cart Button */}
+          {/* Botón agregar al carrito */}
           <button
             onClick={() => handleAddToCart()}
             className={`w-full py-4 px-8 rounded-2xl font-bold text-xl flex items-center justify-center gap-3 transition-all mb-12 ${

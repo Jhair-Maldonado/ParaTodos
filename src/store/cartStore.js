@@ -13,7 +13,7 @@ const useCartStore = create(
 
       addItem: (product) => {
         set((state) => {
-          // Crear un ID único basado en producto, color y talla
+          // La misma prenda en otro color o talla es un ítem distinto del carrito.
           const cartItemId = `${product.id}-${product.colorText}-${product.selectedSize}`;
           
           const existingItem = state.items.find(item => item.cartItemId === cartItemId);
@@ -37,7 +37,7 @@ const useCartStore = create(
       restoreItem: (item, index) => {
         set((state) => {
           const newItems = [...state.items];
-          // Insert at original index if possible, otherwise at end
+          // Se reinserta en su posición original para que "Deshacer" deje el carrito igual que antes.
           if (index !== undefined && index >= 0 && index <= newItems.length) {
             newItems.splice(index, 0, item);
           } else {

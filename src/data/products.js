@@ -23,7 +23,7 @@ export const allProducts = [
       { name: 'S', available: true },
       { name: 'M', available: true },
       { name: 'L', available: true },
-      { name: 'XL', available: false } // Unavailable example
+      { name: 'XL', available: false } // Talla agotada, para probar el estado deshabilitado
     ]
   },
   { 

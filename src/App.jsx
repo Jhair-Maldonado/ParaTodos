@@ -1,5 +1,5 @@
 
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import MainLayout from './components/Layout/MainLayout';
 import HomePage from './pages/HomePage';
 import CatalogPage from './pages/CatalogPage';
@@ -10,6 +10,7 @@ import RegisterPage from './pages/RegisterPage';
 import AboutPage from './pages/AboutPage';
 import ColorPage from './pages/ColorPage';
 import EvaluationPage from './pages/EvaluationPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
   return (
@@ -25,13 +26,7 @@ function App() {
           <Route path="about" element={<AboutPage />} />
           <Route path="color" element={<ColorPage />} />
           <Route path="evaluacion" element={<EvaluationPage />} />
-          <Route path="*" element={
-            <div className="container mx-auto px-4 py-24 text-center">
-              <h1 className="text-4xl font-bold mb-4">Página no encontrada</h1>
-              <p className="text-lg text-textMuted mb-8">La dirección no existe o cambió.</p>
-              <Link to="/" className="inline-block bg-primary text-onPrimary px-8 py-4 rounded-xl font-bold">Volver al inicio</Link>
-            </div>
-          } />
+          <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

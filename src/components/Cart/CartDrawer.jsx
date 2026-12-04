@@ -27,7 +27,7 @@ const CartDrawer = () => {
 
   const totalUnidades = items.reduce((acc, item) => acc + item.quantity, 0);
 
-  // Handle auto-dismiss of undo toast
+  // El aviso "Deshacer" desaparece solo tras unos segundos.
   useEffect(() => {
     if (deletedItem) {
       const timer = setTimeout(() => {
@@ -57,14 +57,14 @@ const CartDrawer = () => {
 
   return (
     <>
-      {/* Overlay */}
+      {/* Fondo */}
       <div 
         className={`fixed inset-0 bg-black/50 backdrop-blur-sm z-50 ${!reducedMotion ? 'transition-opacity animate-fade-in' : ''}`}
         onClick={closeDrawer}
         aria-hidden="true"
       ></div>
 
-      {/* Drawer Dialog */}
+      {/* Panel lateral */}
       <div 
         ref={drawerRef}
         role="dialog"
@@ -72,7 +72,7 @@ const CartDrawer = () => {
         aria-label="Tu carrito de compras"
         className={`fixed top-0 right-0 h-full w-full max-w-md bg-surface border-l border-border shadow-2xl z-50 flex flex-col ${!reducedMotion ? 'animate-slide-up sm:animate-slide-left' : ''}`}
       >
-        {/* Header */}
+        {/* Encabezado */}
         <header className="flex items-center justify-between p-6 border-b border-border shrink-0 bg-surface">
           <h2 className="text-2xl font-bold flex items-center gap-2 text-text">
             <ShoppingBag className="w-6 h-6 text-primary" aria-hidden="true" /> 
@@ -89,7 +89,7 @@ const CartDrawer = () => {
           </button>
         </header>
 
-        {/* Undo Toast */}
+        {/* Aviso para deshacer la eliminación */}
         {deletedItem && (
           <div 
             role="status" 
@@ -110,7 +110,7 @@ const CartDrawer = () => {
           </div>
         )}
 
-        {/* Content */}
+        {/* Contenido */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-background">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center max-w-xs mx-auto">
@@ -131,7 +131,7 @@ const CartDrawer = () => {
             <ul className="space-y-4">
               {items.map((item, index) => (
                 <li key={item.cartItemId} className="flex gap-4 border border-border p-4 rounded-2xl bg-surface shadow-sm">
-                  {/* Imagen Placeholder */}
+                  {/* Imagen de la prenda */}
                   <div className="w-20 h-24 sm:w-24 sm:h-28 rounded-xl flex-shrink-0 border-2 border-border bg-background p-2" aria-hidden="true"><Garment product={item} colorName={item.colorText} className="w-full h-full" /></div>
                   
                   {/* Detalles */}
@@ -193,7 +193,7 @@ const CartDrawer = () => {
           )}
         </div>
 
-        {/* Footer */}
+        {/* Pie */}
         {items.length > 0 && (
           <footer className="p-4 sm:p-6 border-t border-border bg-surface shrink-0">
             <div className="flex justify-between items-end mb-6">

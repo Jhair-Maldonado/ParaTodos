@@ -42,7 +42,7 @@ const useSpeechRecognition = () => {
 
     recognition.onerror = (event) => {
       setIsListening(false);
-      // Map technical errors to user-friendly messages
+      // Traducir los códigos técnicos del navegador a mensajes comprensibles (Nielsen #9).
       switch (event.error) {
         case 'network':
           setError('No pudimos conectar con el servicio de reconocimiento de voz. Puedes intentarlo nuevamente o continuar escribiendo.');
@@ -110,7 +110,7 @@ const useSpeechRecognition = () => {
     }
   }, [recognitionInstance, isListening]);
 
-  // Clears the transcript so it can be consumed
+  // Vacía el texto dictado una vez que el Header lo usó.
   const clearTranscript = useCallback(() => {
     setTranscript('');
   }, []);

@@ -5,13 +5,12 @@ import AccessibleFilters from '../components/Search/AccessibleFilters';
 import ProductList from '../components/Catalog/ProductList';
 import { allProducts } from '../data/products';
 import useAccessibilityStore from '../store/accessibilityStore';
-import { matchesSearch } from '../utils/search';
-import { familiesInCatalog, productFamilies } from '../utils/colors';
+import { familiesInCatalog } from '../utils/colors';
+import { filterProducts } from '../utils/filterProducts';
+import { DEFAULT_FILTERS, FILTER_PARAMS, PRICE_LIMITS, SIZES } from '../constants/catalog';
 import { speak } from '../utils/speech';
 import useAssistantStore from '../store/assistantStore';
 import { reportUsabilityError } from '../store/evaluationStore';
-
-const DEFAULTS = { color: 'Todos', category: 'Todas', size: 'Todas', price: 0, rating: 0 };
 
 const CatalogPage = () => {
   const { simplifiedMode, voiceFeedback } = useAccessibilityStore();
@@ -21,17 +20,16 @@ const CatalogPage = () => {
   const suggest = useAssistantStore((s) => s.suggest);
   // Los filtros viven en la URL: se pueden compartir, recargar y el asistente puede aplicarlos
   const values = {
-    color: searchParams.get('color') || DEFAULTS.color,
-    category: searchParams.get('tipo') || DEFAULTS.category,
-    size: searchParams.get('talla') || DEFAULTS.size,
-    price: Number(searchParams.get('precio')) || DEFAULTS.price,
-    rating: Number(searchParams.get('calificacion')) || DEFAULTS.rating,
+    color: searchParams.get(FILTER_PARAMS.color) || DEFAULT_FILTERS.color,
+    category: searchParams.get(FILTER_PARAMS.category) || DEFAULT_FILTERS.category,
+    size: searchParams.get(FILTER_PARAMS.size) || DEFAULT_FILTERS.size,
+    price: Number(searchParams.get(FILTER_PARAMS.price)) || DEFAULT_FILTERS.price,
+    rating: Number(searchParams.get(FILTER_PARAMS.rating)) || DEFAULT_FILTERS.rating,
   };
-  const PARAM = { color: 'color', category: 'tipo', size: 'talla', price: 'precio', rating: 'calificacion' };
   const setFilter = (id, v) => {
     const next = new URLSearchParams(searchParams);
     next.delete('voz');
-    if (v === DEFAULTS[id]) next.delete(PARAM[id]); else next.set(PARAM[id], v);
+    if (v === DEFAULT_FILTERS[id]) next.delete(FILTER_PARAMS[id]); else next.set(FILTER_PARAMS[id], v);
     setSearchParams(next);
   };
 
@@ -48,30 +46,23 @@ const CatalogPage = () => {
       { id: 'category', label: 'Tipo', title: 'Elegir tipo de prenda',
         options: [{ value: 'Todas', label: 'Todas' }, ...categories.map((c) => ({ value: c, label: c }))] },
       { id: 'size', label: 'Talla', title: 'Elegir talla', grid: true, hint: 'Solo verás prendas con esa talla disponible.',
-        options: ['Todas', 'S', 'M', 'L', 'XL'].map((s) => ({ value: s, label: s })) },
+        options: SIZES.map((s) => ({ value: s, label: s })) },
       { id: 'price', label: 'Precio', title: 'Precio máximo',
-        options: [{ value: 0, label: 'Cualquier precio', short: 'Todos' }, ...[25, 50, 100].map((v) => ({ value: v, label: `Hasta S/ ${v}` }))] },
+        options: [{ value: 0, label: 'Cualquier precio', short: 'Todos' }, ...PRICE_LIMITS.map((v) => ({ value: v, label: `Hasta S/ ${v}` }))] },
       { id: 'rating', label: 'Calificación', title: 'Calificación mínima',
         options: [{ value: 0, label: 'Cualquiera', short: 'Todas' }, { value: 4, label: '4 estrellas o más', short: '4+' }, { value: 4.5, label: '4.5 estrellas o más', short: '4.5+' }] },
     ];
   }, []);
 
-  const results = allProducts.filter((p) =>
-    (values.color === 'Todos' || productFamilies(p).includes(values.color)) &&
-    (values.category === 'Todas' || p.category === values.category) &&
-    (values.size === 'Todas' || p.sizes.some((s) => s.name === values.size && s.available !== false)) &&
-    (values.price === 0 || p.price <= values.price) &&
-    p.rating >= values.rating &&
-    matchesSearch(p, search)
-  );
+  const results = filterProducts(allProducts, values, search);
 
-  const hasActive = !!search || Object.keys(DEFAULTS).some((k) => values[k] !== DEFAULTS[k]);
+  const hasActive = !!search || Object.keys(DEFAULT_FILTERS).some((k) => values[k] !== DEFAULT_FILTERS[k]);
   const activeText = [
-    values.category !== DEFAULTS.category && values.category.toLowerCase(),
-    values.color !== DEFAULTS.color && `color ${values.color.toLowerCase()}`,
-    values.size !== DEFAULTS.size && `talla ${values.size}`,
-    values.price !== DEFAULTS.price && `hasta S/ ${values.price}`,
-    values.rating !== DEFAULTS.rating && `${values.rating} estrellas o más`,
+    values.category !== DEFAULT_FILTERS.category && values.category.toLowerCase(),
+    values.color !== DEFAULT_FILTERS.color && `color ${values.color.toLowerCase()}`,
+    values.size !== DEFAULT_FILTERS.size && `talla ${values.size}`,
+    values.price !== DEFAULT_FILTERS.price && `hasta S/ ${values.price}`,
+    values.rating !== DEFAULT_FILTERS.rating && `${values.rating} estrellas o más`,
   ].filter(Boolean).join(', ');
   const summary = `${results.length === 0 ? 'No encontramos prendas' : `${results.length} ${results.length === 1 ? 'prenda encontrada' : 'prendas encontradas'}`}${search ? ` para «${search}»` : ''}${activeText ? ` (${activeText})` : ''}`;
 
