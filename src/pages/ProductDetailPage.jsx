@@ -7,6 +7,7 @@ import useAccessibilityStore from '../store/accessibilityStore';
 import { speak, canSpeak } from '../utils/speech';
 import useAssistantStore from '../store/assistantStore';
 import Garment from '../components/Catalog/Garment';
+import ProductViewer from '../components/Catalog/ProductViewer';
 import { colorInfo } from '../data/colorInfo';
 import { productFamilies } from '../utils/colors';
 import { reportUsabilityError } from '../store/evaluationStore';
@@ -120,10 +121,7 @@ const ProductDetailPage = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
         {/* Columna Izquierda: Visual del Producto */}
         <section aria-label="Imagen de referencia del producto" className="lg:sticky lg:top-28 self-start">
-          <div className="relative w-full aspect-[4/5] rounded-3xl bg-surface border-2 border-border flex items-center justify-center p-10">
-            <span className="tag absolute top-5 left-5 text-lg" aria-hidden="true">{selectedColor?.name}</span>
-            <Garment product={product} colorName={selectedColor?.name} className="w-full h-full" />
-          </div>
+          <ProductViewer product={product} colorName={selectedColor?.name} />
         </section>
 
         {/* Columna Derecha: Detalles e Interacción */}
