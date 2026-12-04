@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Trash2 } from 'lucide-react';
+import { Download, Trash2, Share2, Upload } from 'lucide-react';
 import useEvaluationStore from '../store/evaluationStore';
 import { TASKS, PERCEPTION, SUS, susScore, ROUND1 } from '../data/evaluation';
 
@@ -9,6 +9,19 @@ import { TASKS, PERCEPTION, SUS, susScore, ROUND1 } from '../data/evaluation';
 // y el cuestionario SUS. Los datos quedan en este dispositivo y se exportan en CSV.
 
 const fmt = (n, d = 1) => (n === null || n === undefined || Number.isNaN(n) ? '—' : n.toFixed(d).replace('.', ','));
+// Código para enviar una sesión por WhatsApp o correo y juntarla en el dispositivo del equipo
+const PREFIX = 'PARATODOS-RONDA2:';
+const encodeSession = (s) => PREFIX + btoa(unescape(encodeURIComponent(JSON.stringify(s))));
+const decodeSessions = (text) => {
+  const found = text.match(/PARATODOS-RONDA2:[A-Za-z0-9+/=]+/g) || [];
+  return found.map((code) => {
+    try {
+      const s = JSON.parse(decodeURIComponent(escape(atob(code.slice(PREFIX.length)))));
+      return s && s.participant && Array.isArray(s.tasks) && Array.isArray(s.sus) ? s : null;
+    } catch { return null; }
+  }).filter(Boolean);
+};
+
 const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null);
 
 const Scale = ({ name, value, onChange, low, high }) => (
@@ -46,6 +59,29 @@ const EvaluationPage = () => {
   const [sus, setSus] = useState(Array(SUS.length).fill(null));
   const [comments, setComments] = useState('');
   const [formError, setFormError] = useState('');
+  const [shareMsg, setShareMsg] = useState('');
+  const [importText, setImportText] = useState('');
+  const [importMsg, setImportMsg] = useState('');
+
+  const share = async () => {
+    const code = encodeSession(session);
+    const text = `Resultados de la prueba de ParaTodos (${session.participant}). Pega este código en la pantalla «Prueba con usuarios» del equipo:\n${code}`;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Resultados ParaTodos', text }); setShareMsg('Resultados enviados.'); return; }
+      await navigator.clipboard.writeText(text);
+      setShareMsg('Copiado. Pégalo en un mensaje al equipo (WhatsApp o correo).');
+    } catch {
+      setShareMsg('No se pudo compartir automáticamente. Copia el código de abajo.');
+    }
+  };
+
+  const doImport = () => {
+    const found = decodeSessions(importText);
+    if (!found.length) { setImportMsg('No encontramos ningún código válido. Pega el mensaje completo que te enviaron.'); return; }
+    store.importSessions(found);
+    setImportMsg(`Se agregaron ${found.length} ${found.length === 1 ? 'sesión' : 'sesiones'}: ${found.map((x) => x.participant).join(', ')}.`);
+    setImportText('');
+  };
 
   const download = () => {
     const blob = new Blob(['﻿' + toCsv(sessions)], { type: 'text/csv;charset=utf-8' });
@@ -167,9 +203,29 @@ const EvaluationPage = () => {
       {phase === 'done' && (
         <div className="rounded-3xl border-2 border-success bg-surface p-6 mb-10">
           <p className="text-xl font-bold text-text">Sesión de {session.participant} guardada. Puntaje SUS: {fmt(susScore(session.sus), 1)}.</p>
+          <p className="mt-2 text-text">Si hiciste la prueba en tu propio celular, envía los resultados al equipo:</p>
+          <button onClick={share} className="mt-3 min-h-[52px] px-5 rounded-xl bg-primary text-onPrimary font-bold flex items-center gap-2">
+            <Share2 className="w-5 h-5" aria-hidden="true" /> Enviar mis resultados al equipo
+          </button>
+          <p role="status" className="mt-2 font-semibold text-text">{shareMsg}</p>
+          <details className="mt-2">
+            <summary className="cursor-pointer font-semibold text-primary">Ver el código para copiarlo a mano</summary>
+            <textarea readOnly value={encodeSession(session)} rows={3} aria-label="Código de resultados" className="mt-2 w-full p-3 rounded-xl border-2 border-borderStrong bg-background text-text text-sm break-all" onFocus={(e) => e.target.select()} />
+          </details>
           <button onClick={() => { store.abort(); setParticipant(`P${sessions.length + 1}`); setPerception(Array(PERCEPTION.length).fill(null)); setSus(Array(SUS.length).fill(null)); setComments(''); }} className="mt-4 min-h-[48px] px-5 rounded-xl bg-primary text-onPrimary font-bold">Nueva sesión</button>
         </div>
       )}
+
+      <section aria-labelledby="importar" className="mt-12 rounded-3xl border-2 border-border bg-surface p-6">
+        <h2 id="importar" className="text-2xl font-bold text-text mb-1">Juntar resultados de otros celulares</h2>
+        <p className="text-textMuted mb-3">Cada participante puede hacer la prueba en su celular y enviar su código. Pega aquí los mensajes que te llegaron (pueden ser varios a la vez).</p>
+        <label htmlFor="import-text" className="sr-only">Mensajes con códigos de resultados</label>
+        <textarea id="import-text" value={importText} onChange={(e) => setImportText(e.target.value)} rows={4} className="w-full p-3 rounded-xl border-2 border-borderStrong bg-background text-text" placeholder="PARATODOS-RONDA2:…" />
+        <button onClick={doImport} className="mt-3 min-h-[48px] px-5 rounded-xl border-2 border-borderStrong font-bold flex items-center gap-2 hover:border-primary">
+          <Upload className="w-5 h-5" aria-hidden="true" /> Agregar resultados
+        </button>
+        <p role="status" className="mt-2 font-semibold text-text">{importMsg}</p>
+      </section>
 
       {sessions.length > 0 && (
         <section aria-labelledby="res" className="mt-12">
