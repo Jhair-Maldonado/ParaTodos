@@ -5,7 +5,7 @@ import { allProducts } from '../data/products';
 import { nameColor, sampleRegion, FAMILY_MATCHES } from '../utils/colorNaming';
 import { productFamilies } from '../utils/colors';
 import { speak, canSpeak } from '../utils/speech';
-import Garment from '../components/Catalog/Garment';
+import ProductImage from '../components/Catalog/ProductImage';
 
 // Identificar color con la cámara.
 // Pensado para personas con daltonismo: apuntan a una prenda que ya tienen y escuchan su color.
@@ -199,7 +199,7 @@ const ColorPage = () => {
                     {matches.map((m) => (
                       <li key={m.id}>
                         <Link to={`/product/${m.id}`} className="flex flex-col items-center gap-2 p-3 rounded-2xl border-2 border-border hover:border-primary text-center h-full">
-                          <Garment product={m} className="w-full h-24" />
+                          <ProductImage product={m} className="w-full h-24" />
                           <span className="font-bold text-text leading-snug">{m.name}<span className="block font-normal text-textMuted">{m.colorText}</span></span>
                         </Link>
                       </li>

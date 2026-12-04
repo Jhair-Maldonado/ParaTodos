@@ -10,7 +10,6 @@ import RegisterPage from './pages/RegisterPage';
 import AboutPage from './pages/AboutPage';
 import ColorPage from './pages/ColorPage';
 import EvaluationPage from './pages/EvaluationPage';
-import PhotoReviewPage from './pages/PhotoReviewPage';
 
 function App() {
   return (
@@ -26,7 +25,6 @@ function App() {
           <Route path="about" element={<AboutPage />} />
           <Route path="color" element={<ColorPage />} />
           <Route path="evaluacion" element={<EvaluationPage />} />
-          <Route path="revision-fotos" element={<PhotoReviewPage />} />
           <Route path="*" element={
             <div className="container mx-auto px-4 py-24 text-center">
               <h1 className="text-4xl font-bold mb-4">Página no encontrada</h1>

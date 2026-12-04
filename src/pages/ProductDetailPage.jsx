@@ -6,9 +6,8 @@ import useCartStore from '../store/cartStore';
 import useAccessibilityStore from '../store/accessibilityStore';
 import { speak, canSpeak } from '../utils/speech';
 import useAssistantStore from '../store/assistantStore';
-import Garment from '../components/Catalog/Garment';
+import ProductImage from '../components/Catalog/ProductImage';
 import ProductViewer from '../components/Catalog/ProductViewer';
-import ReferencePhoto from '../components/Catalog/ReferencePhoto';
 import { colorInfo } from '../data/colorInfo';
 import { productFamilies } from '../utils/colors';
 import { reportUsabilityError } from '../store/evaluationStore';
@@ -123,7 +122,6 @@ const ProductDetailPage = () => {
         {/* Columna Izquierda: Visual del Producto */}
         <section aria-label="Imagen de referencia del producto" className="self-start">
           <ProductViewer product={product} colorName={selectedColor?.name} />
-          <ReferencePhoto product={product} colorName={selectedColor?.name} />
         </section>
 
         {/* Columna Derecha: Detalles e Interacción */}
@@ -296,7 +294,7 @@ const ProductDetailPage = () => {
                 {matches.map((m) => (
                   <li key={m.id}>
                     <Link to={`/product/${m.id}`} className="flex sm:flex-col items-center gap-3 p-3 rounded-2xl border-2 border-border bg-surface hover:border-primary h-full">
-                      <Garment product={m} className="w-20 h-20 sm:w-full sm:h-28 shrink-0" />
+                      <ProductImage product={m} className="w-20 h-20 sm:w-full sm:h-28 shrink-0" />
                       <span className="text-text font-bold leading-snug">{m.name}<span className="block font-normal text-textMuted">{m.colorText}</span></span>
                     </Link>
                   </li>

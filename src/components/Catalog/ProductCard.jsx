@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import Garment from './Garment';
+import ProductImage from './ProductImage';
 
 // Tarjeta de prenda. Una sola acción: abrir el detalle para elegir color y talla.
 // La etiqueta colgante muestra el color con palabras, sobre la ilustración.
@@ -14,7 +14,7 @@ const ProductCard = ({ product, headingLevel = 3 }) => {
     <article className="group relative w-full bg-surface rounded-2xl border-2 border-border hover:border-primary focus-within:border-primary transition-colors flex flex-col overflow-hidden">
       <div className="relative bg-background px-6 pt-10 pb-4" aria-hidden="true">
         <span className="tag absolute top-3 left-3 text-sm">{product.colorText}</span>
-        <Garment product={product} className="w-full h-48 transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none" />
+        <ProductImage product={product} className="w-full h-48 transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transform-none" />
       </div>
 
       <div className="p-5 flex flex-col flex-1">

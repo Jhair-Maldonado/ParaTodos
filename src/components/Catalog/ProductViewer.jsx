@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useCallback, useRef, useState } from 'react';
-import { RotateCcw, RotateCw, Box, Image as ImageIcon } from 'lucide-react';
+import { RotateCcw, RotateCw, Box, Image as ImageIcon, Camera } from 'lucide-react';
 import Garment from './Garment';
 import useAccessibilityStore from '../../store/accessibilityStore';
+import { photoFor, PHOTO_SOURCE } from '../../data/productPhotos';
 
 // three.js pesa ~150 KB comprimido: solo se descarga al abrir el detalle de una prenda
 const Garment3D = lazy(() => import('./Garment3D'));
@@ -25,10 +26,10 @@ const hasWebGL = () => {
 };
 
 const readPref = () => {
-  try { return localStorage.getItem(PREF_KEY) || '3d'; } catch { return '3d'; }
+  try { return localStorage.getItem(PREF_KEY) || 'foto'; } catch { return 'foto'; }
 };
 
-// Visor de la prenda en el detalle: vista 3D girable (por defecto) o ilustración plana.
+// Visor de la prenda en el detalle: foto real (por defecto, si la variante tiene), vista 3D girable o ilustración plana.
 const ProductViewer = ({ product, colorName }) => {
   const { reducedMotion } = useAccessibilityStore();
   const [webgl] = useState(hasWebGL);
@@ -36,7 +37,12 @@ const ProductViewer = ({ product, colorName }) => {
   const [ready, setReady] = useState(false);
   const [broken, setBroken] = useState(false);
   const api = useRef(null);
-  const show3d = webgl && !broken && mode === '3d';
+  const photo = photoFor(product.id, colorName);
+  const [photoFailed, setPhotoFailed] = useState(null);
+  const hasPhoto = !!photo && photoFailed !== photo;
+  const showPhoto = hasPhoto && mode === 'foto';
+  // Sin foto para este color, el modo "foto" cae en la vista 3D (o la plana si no hay 3D)
+  const show3d = !showPhoto && webgl && !broken && mode !== '2d';
   const onReady = useCallback(() => setReady(true), []);
 
   const choose = (m) => {
@@ -59,7 +65,7 @@ const ProductViewer = ({ product, colorName }) => {
     <div>
       <div
         className="relative w-full aspect-[4/5] rounded-3xl bg-surface border-2 border-border overflow-hidden"
-        {...(show3d ? {
+        {...(show3d && !showPhoto ? {
           tabIndex: 0,
           role: 'group',
           'aria-roledescription': 'vista 3D',
@@ -68,7 +74,14 @@ const ProductViewer = ({ product, colorName }) => {
         } : {})}
       >
         <span className="tag absolute top-5 left-5 text-lg z-10" aria-hidden="true">{colorName}</span>
-        {show3d ? (
+        {showPhoto ? (
+          <img
+            src={photo}
+            alt={`Foto real de ${product.name.toLowerCase()} en color ${colorName.toLowerCase()}`}
+            onError={() => setPhotoFailed(photo)}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        ) : show3d ? (
           <Fallback2D fallback={<div className="absolute inset-0 p-10"><Garment product={product} colorName={colorName} className="w-full h-full" /></div>} onFail={() => setBroken(true)}>
           <Suspense fallback={<div className="absolute inset-0 p-10"><Garment product={product} colorName={colorName} className="w-full h-full" /></div>}>
             <div className="absolute inset-0">
@@ -89,12 +102,17 @@ const ProductViewer = ({ product, colorName }) => {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {webgl && !broken && (
-          <div role="group" aria-label="Tipo de vista" className="flex gap-2">
-            <button onClick={() => choose('3d')} aria-pressed={show3d} className={`${btn} ${show3d ? 'border-primary bg-primary/10' : ''}`}>
+        {(hasPhoto || (webgl && !broken)) && (
+          <div role="group" aria-label="Tipo de vista" className="flex flex-wrap gap-2">
+            {hasPhoto && (
+              <button onClick={() => choose('foto')} aria-pressed={showPhoto} className={`${btn} ${showPhoto ? 'border-primary bg-primary/10' : ''}`}>
+                <Camera className="w-5 h-5" aria-hidden="true" /> Foto real
+              </button>
+            )}
+            {webgl && !broken && <button onClick={() => choose('3d')} aria-pressed={show3d} className={`${btn} ${show3d ? 'border-primary bg-primary/10' : ''}`}>
               <Box className="w-5 h-5" aria-hidden="true" /> 3D
-            </button>
-            <button onClick={() => choose('2d')} aria-pressed={!show3d} className={`${btn} ${!show3d ? 'border-primary bg-primary/10' : ''}`}>
+            </button>}
+            <button onClick={() => choose('2d')} aria-pressed={!show3d && !showPhoto} className={`${btn} ${!show3d && !showPhoto ? 'border-primary bg-primary/10' : ''}`}>
               <ImageIcon className="w-5 h-5" aria-hidden="true" /> Plana
             </button>
           </div>
@@ -112,6 +130,15 @@ const ProductViewer = ({ product, colorName }) => {
           </div>
         )}
       </div>
+      {showPhoto && (
+        <p className="mt-3 text-textMuted">
+          Foto de una prenda real en este color. El tono puede variar con la luz y tu pantalla; el nombre del color es el exacto.
+          {' '}Foto: <a href={PHOTO_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-primary">{PHOTO_SOURCE.name}</a>.
+        </p>
+      )}
+      {!hasPhoto && mode === 'foto' && (
+        <p className="mt-3 text-textMuted">Este color aún no tiene foto real; te mostramos la prenda con su color exacto.</p>
+      )}
     </div>
   );
 };

@@ -1,8 +1,7 @@
 // Service worker de ParaTodos: permite instalar la app y usarla sin conexión.
 // - Páginas: primero la red; sin conexión, la última versión guardada de la app.
-// - Archivos con huella (/assets/…), íconos y fuentes: primero la caché.
-// Las fotos de Unsplash no se guardan: dependen de su propio servicio.
-const VERSION = 'paratodos-v1';
+// - Archivos con huella (/assets/…), íconos, fotos y fuentes: primero la caché.
+const VERSION = 'paratodos-v2';
 const SHELL = ['/', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (event) => {
@@ -30,7 +29,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const cacheable = (url.origin === self.location.origin && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/')))
+  const cacheable = (url.origin === self.location.origin && (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/fotos/')))
     || url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com';
   if (!cacheable) return;
 
