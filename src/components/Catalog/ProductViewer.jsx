@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useRef, useState } from 'react';
 import { RotateCcw, RotateCw, Box, Image as ImageIcon } from 'lucide-react';
 import Garment from './Garment';
 import useAccessibilityStore from '../../store/accessibilityStore';
@@ -7,6 +7,14 @@ import useAccessibilityStore from '../../store/accessibilityStore';
 const Garment3D = lazy(() => import('./Garment3D'));
 
 const PREF_KEY = 'paratodos-vista-prenda';
+
+// Si el módulo 3D no carga (sin conexión, señal débil) o WebGL falla, se muestra la ilustración plana
+class Fallback2D extends Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail?.(); }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
 const hasWebGL = () => {
   try {
     const c = document.createElement('canvas');
@@ -26,8 +34,9 @@ const ProductViewer = ({ product, colorName }) => {
   const [webgl] = useState(hasWebGL);
   const [mode, setMode] = useState(readPref);
   const [ready, setReady] = useState(false);
+  const [broken, setBroken] = useState(false);
   const api = useRef(null);
-  const show3d = webgl && mode === '3d';
+  const show3d = webgl && !broken && mode === '3d';
   const onReady = useCallback(() => setReady(true), []);
 
   const choose = (m) => {
@@ -60,6 +69,7 @@ const ProductViewer = ({ product, colorName }) => {
       >
         <span className="tag absolute top-5 left-5 text-lg z-10" aria-hidden="true">{colorName}</span>
         {show3d ? (
+          <Fallback2D fallback={<div className="absolute inset-0 p-10"><Garment product={product} colorName={colorName} className="w-full h-full" /></div>} onFail={() => setBroken(true)}>
           <Suspense fallback={<div className="absolute inset-0 p-10"><Garment product={product} colorName={colorName} className="w-full h-full" /></div>}>
             <div className="absolute inset-0">
               <Garment3D product={product} colorName={colorName} reducedMotion={reducedMotion} onReady={onReady} apiRef={api} />
@@ -70,6 +80,7 @@ const ProductViewer = ({ product, colorName }) => {
               </p>
             )}
           </Suspense>
+          </Fallback2D>
         ) : (
           <div className="absolute inset-0 p-10">
             <Garment product={product} colorName={colorName} className="w-full h-full" />
@@ -78,7 +89,7 @@ const ProductViewer = ({ product, colorName }) => {
       </div>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {webgl && (
+        {webgl && !broken && (
           <div role="group" aria-label="Tipo de vista" className="flex gap-2">
             <button onClick={() => choose('3d')} aria-pressed={show3d} className={`${btn} ${show3d ? 'border-primary bg-primary/10' : ''}`}>
               <Box className="w-5 h-5" aria-hidden="true" /> 3D
