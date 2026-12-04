@@ -100,7 +100,7 @@ const ProductViewer = ({ product, colorName }) => {
           </div>
         )}
         {show3d && (
-          <div role="group" aria-label="Girar la prenda" className="flex gap-2">
+          <div role="group" aria-label="Girar la prenda" className="flex flex-wrap gap-2">
             <button onClick={() => api.current?.rotateBy(-Math.PI / 4)} className={btn} aria-label="Girar a la izquierda">
               <RotateCcw className="w-5 h-5" aria-hidden="true" />
             </button>
