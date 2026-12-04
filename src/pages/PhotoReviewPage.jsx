@@ -25,7 +25,8 @@ const PhotoReviewPage = () => {
     try { await navigator.clipboard.writeText(text); setCopied(true); } catch { window.prompt('Copia este texto:', text); }
   };
 
-  const decided = allProducts.filter((p) => picks[p.id] !== undefined).length;
+  const reviewable = allProducts.filter((p) => PHOTO_CANDIDATES[p.id]);
+  const decided = reviewable.filter((p) => picks[p.id] !== undefined).length;
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-6xl">
@@ -34,7 +35,7 @@ const PhotoReviewPage = () => {
         Para el equipo. Compara cada foto con la muestra del color exacto. Elige una foto solo si el tono coincide; si ninguna coincide, marca «Sin foto». Mírala con luz normal y el brillo de pantalla al medio.
       </p>
       <p className="text-lg text-text mb-6">
-        Revisadas: <strong>{decided} de {allProducts.length}</strong>. Lo que elijas se ve en el detalle de cada prenda en este navegador.
+        Revisadas: <strong>{decided} de {reviewable.length}</strong>. Lo que elijas se ve en el detalle de cada prenda en este navegador.
       </p>
       <button onClick={copy} className="mb-8 min-h-[52px] px-6 rounded-xl bg-primary text-onPrimary font-bold flex items-center gap-2">
         {copied ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}
@@ -42,7 +43,7 @@ const PhotoReviewPage = () => {
       </button>
 
       <ul className="space-y-6">
-        {allProducts.map((p) => {
+        {reviewable.map((p) => {
           const cands = PHOTO_CANDIDATES[p.id] || [];
           const hex = colorInfo(p.colorText).hex;
           return (

@@ -3,13 +3,13 @@ const FAMILIES = [
   { id: 'Negro', match: ['negro'], swatch: 'bg-gray-900' },
   { id: 'Blanco', match: ['blanco', 'crudo', 'marfil', 'crema'], swatch: 'bg-white' },
   { id: 'Gris', match: ['gris', 'plata'], swatch: 'bg-gray-400' },
-  { id: 'Azul', match: ['azul', 'celeste', 'denim'], swatch: 'bg-blue-600' },
+  { id: 'Azul', match: ['azul', 'celeste', 'denim', 'turquesa'], swatch: 'bg-blue-600' },
   { id: 'Rojo', match: ['rojo', 'burdeos', 'vino', 'granate'], swatch: 'bg-red-700' },
   { id: 'Verde', match: ['verde', 'oliva'], swatch: 'bg-green-700' },
   { id: 'Amarillo', match: ['amarillo', 'mostaza'], swatch: 'bg-yellow-400' },
   { id: 'Marrón y beige', match: ['marron', 'camel', 'caqui', 'beige', 'cafe', 'arena'], swatch: 'bg-orange-300' },
   { id: 'Rosado y morado', match: ['rosa', 'rosado', 'fucsia', 'morado', 'lila', 'violeta'], swatch: 'bg-pink-400' },
-  { id: 'Naranja', match: ['naranja', 'coral'], swatch: 'bg-orange-500' },
+  { id: 'Naranja', match: ['naranja', 'coral', 'terracota'], swatch: 'bg-orange-500' },
 ];
 
 const plain = (t) => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');

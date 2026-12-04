@@ -16,7 +16,7 @@ const HERO = [
 
 const FAMILY_HEX = {
   Negro: '#1e1f24', Blanco: '#ffffff', Gris: '#8a8f96', Azul: '#2f5fc4', Rojo: '#c62828', Verde: '#5b6b2f',
-  Amarillo: '#d9a21b', 'Marrón y beige': '#b98a55', 'Rosado y morado': '#f2b8c6',
+  Amarillo: '#d9a21b', 'Marrón y beige': '#b98a55', 'Rosado y morado': '#f2b8c6', Naranja: '#f0806a',
 };
 
 const HomePage = () => {

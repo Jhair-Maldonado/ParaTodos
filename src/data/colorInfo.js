@@ -30,6 +30,11 @@ export const COLOR_INFO = {
   'Crema': { hex: '#f1e6c8', description: 'Blanco cálido con un toque amarillo, como la crema de leche.', goesWith: ['Marrón y beige', 'Azul', 'Verde', 'Negro'] },
   'Azul medio': { hex: '#4a79c2', description: 'Azul de intensidad media, ni claro ni oscuro.', goesWith: ['Blanco', 'Gris', 'Marrón y beige', 'Negro'] },
   'Rosa pastel': { hex: '#f2b8c6', description: 'Rosado claro y suave.', goesWith: ['Blanco', 'Gris', 'Azul', 'Marrón y beige'] },
+  'Verde botella': { hex: '#1f5b3a', description: 'Verde oscuro e intenso, como el vidrio de una botella. Más oscuro que el verde oliva.', goesWith: ['Blanco', 'Marrón y beige', 'Gris', 'Negro'] },
+  'Lila': { hex: '#b8a0d9', description: 'Morado claro y suave, como la flor de la lavanda.', goesWith: ['Blanco', 'Gris', 'Azul'] },
+  'Coral': { hex: '#f0806a', description: 'Naranja rosado y cálido, entre el rosado y el naranja.', goesWith: ['Blanco', 'Azul', 'Marrón y beige'] },
+  'Terracota': { hex: '#b5532e', description: 'Naranja tostado y terroso, como una maceta de barro.', goesWith: ['Blanco', 'Marrón y beige', 'Verde', 'Azul'] },
+  'Turquesa': { hex: '#2fb3a6', description: 'Azul verdoso brillante, como el agua del mar en la orilla.', goesWith: ['Blanco', 'Gris', 'Marrón y beige', 'Negro'] },
   'Blanco y Azul': { hex: '#ffffff', stripe: '#3b5f8f', description: 'Rayas horizontales de blanco y azul mezclilla.', goesWith: ['Azul', 'Blanco', 'Marrón y beige', 'Rojo'] },
 };
 
