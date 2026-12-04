@@ -54,12 +54,6 @@ const PHOTOS = {
   47: { 'Negro': '47-negro.jpg', 'Rojo': '47-rojo.jpg' },
 };
 
-// Versión recortada (sin fondo) y su silueta, para mostrar la foto real en 3D
-export const photo3dFor = (productId, colorName) => {
-  const file = PHOTOS[productId]?.[colorName];
-  return file ? `${import.meta.env.BASE_URL}fotos/3d/${file.replace('.jpg', '')}` : null;
-};
-
 export const photoFor = (productId, colorName) => {
   const file = PHOTOS[productId]?.[colorName];
   return file ? `${import.meta.env.BASE_URL}fotos/${file}` : null;

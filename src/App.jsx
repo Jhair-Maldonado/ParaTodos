@@ -9,6 +9,7 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import AboutPage from './pages/AboutPage';
 import ColorPage from './pages/ColorPage';
+import Studio360Page from './pages/Studio360Page';
 import EvaluationPage from './pages/EvaluationPage';
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           <Route path="register" element={<RegisterPage />} />
           <Route path="about" element={<AboutPage />} />
           <Route path="color" element={<ColorPage />} />
+          <Route path="estudio-360" element={<Studio360Page />} />
           <Route path="evaluacion" element={<EvaluationPage />} />
           <Route path="*" element={
             <div className="container mx-auto px-4 py-24 text-center">

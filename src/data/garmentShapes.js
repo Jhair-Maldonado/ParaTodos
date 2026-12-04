@@ -1,4 +1,4 @@
-// Siluetas de prendas compartidas por la ilustración 2D (Garment) y la vista 3D (Garment3D).
+// Siluetas de prendas para la ilustración plana (Garment).
 // Coordenadas en un lienzo de 200 × 230.
 export const SHAPES = {
   camisa: {

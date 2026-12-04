@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Fotos originales del equipo (se procesan con npm run fotos360)
+fotos360/
