@@ -2,12 +2,12 @@ import { Component, lazy, Suspense, useCallback, useRef, useState } from 'react'
 import { RotateCcw, RotateCw, Box, Image as ImageIcon, Camera } from 'lucide-react';
 import Garment from './Garment';
 import useAccessibilityStore from '../../store/accessibilityStore';
-import { photoFor, PHOTO_SOURCE } from '../../data/productPhotos';
+import { photoFor, photo3dFor, PHOTO_SOURCE } from '../../data/productPhotos';
 
 // three.js pesa ~150 KB comprimido: solo se descarga al abrir el detalle de una prenda
 const Garment3D = lazy(() => import('./Garment3D'));
 
-const PREF_KEY = 'paratodos-vista-prenda';
+const PREF_KEY = 'paratodos-vista-prenda-v2';
 
 // Si el módulo 3D no carga (sin conexión, señal débil) o WebGL falla, se muestra la ilustración plana
 class Fallback2D extends Component {
@@ -26,10 +26,11 @@ const hasWebGL = () => {
 };
 
 const readPref = () => {
-  try { return localStorage.getItem(PREF_KEY) || 'foto'; } catch { return 'foto'; }
+  try { return localStorage.getItem(PREF_KEY) || '3d'; } catch { return '3d'; }
 };
 
-// Visor de la prenda en el detalle: foto real (por defecto, si la variante tiene), vista 3D girable o ilustración plana.
+// Visor de la prenda en el detalle: 3D girable (por defecto), hecho con la foto real si la variante tiene;
+// si no, con la ilustración en el color exacto. También se puede ver la foto plana o el dibujo.
 const ProductViewer = ({ product, colorName }) => {
   const { reducedMotion } = useAccessibilityStore();
   const [webgl] = useState(hasWebGL);
@@ -39,11 +40,15 @@ const ProductViewer = ({ product, colorName }) => {
   const api = useRef(null);
   const photo = photoFor(product.id, colorName);
   const [photoFailed, setPhotoFailed] = useState(null);
+  const [photo3dFailed, setPhoto3dFailed] = useState(null);
   const hasPhoto = !!photo && photoFailed !== photo;
+  const p3d = photo3dFor(product.id, colorName);
+  const photo3d = p3d && photo3dFailed !== p3d ? p3d : null;
   const showPhoto = hasPhoto && mode === 'foto';
-  // Sin foto para este color, el modo "foto" cae en la vista 3D (o la plana si no hay 3D)
+  // Sin foto para este color, el modo "foto" cae en la vista 3D (o el dibujo si no hay 3D)
   const show3d = !showPhoto && webgl && !broken && mode !== '2d';
   const onReady = useCallback(() => setReady(true), []);
+  const onPhotoError = useCallback(() => setPhoto3dFailed(p3d), [p3d]);
 
   const choose = (m) => {
     setMode(m);
@@ -69,7 +74,7 @@ const ProductViewer = ({ product, colorName }) => {
           tabIndex: 0,
           role: 'group',
           'aria-roledescription': 'vista 3D',
-          'aria-label': `${product.name} en ${colorName}, vista 3D. Usa las flechas izquierda y derecha para girarla.`,
+          'aria-label': `${product.name} en ${colorName}, vista 3D${photo3d ? ' hecha con una foto real' : ''}. Usa las flechas izquierda y derecha para girarla.`,
           onKeyDown,
         } : {})}
       >
@@ -85,7 +90,7 @@ const ProductViewer = ({ product, colorName }) => {
           <Fallback2D fallback={<div className="absolute inset-0 p-10"><Garment product={product} colorName={colorName} className="w-full h-full" /></div>} onFail={() => setBroken(true)}>
           <Suspense fallback={<div className="absolute inset-0 p-10"><Garment product={product} colorName={colorName} className="w-full h-full" /></div>}>
             <div className="absolute inset-0">
-              <Garment3D product={product} colorName={colorName} reducedMotion={reducedMotion} onReady={onReady} apiRef={api} />
+              <Garment3D product={product} colorName={colorName} photo3d={photo3d} onPhotoError={onPhotoError} reducedMotion={reducedMotion} onReady={onReady} apiRef={api} />
             </div>
             {ready && (
               <p className="absolute bottom-3 inset-x-0 text-center text-sm font-semibold text-textMuted pointer-events-none" aria-hidden="true">
@@ -104,16 +109,16 @@ const ProductViewer = ({ product, colorName }) => {
       <div className="mt-3 flex flex-wrap gap-2">
         {(hasPhoto || (webgl && !broken)) && (
           <div role="group" aria-label="Tipo de vista" className="flex flex-wrap gap-2">
-            {hasPhoto && (
-              <button onClick={() => choose('foto')} aria-pressed={showPhoto} className={`${btn} ${showPhoto ? 'border-primary bg-primary/10' : ''}`}>
-                <Camera className="w-5 h-5" aria-hidden="true" /> Foto real
-              </button>
-            )}
             {webgl && !broken && <button onClick={() => choose('3d')} aria-pressed={show3d} className={`${btn} ${show3d ? 'border-primary bg-primary/10' : ''}`}>
               <Box className="w-5 h-5" aria-hidden="true" /> 3D
             </button>}
+            {hasPhoto && (
+              <button onClick={() => choose('foto')} aria-pressed={showPhoto} className={`${btn} ${showPhoto ? 'border-primary bg-primary/10' : ''}`}>
+                <Camera className="w-5 h-5" aria-hidden="true" /> Foto
+              </button>
+            )}
             <button onClick={() => choose('2d')} aria-pressed={!show3d && !showPhoto} className={`${btn} ${!show3d && !showPhoto ? 'border-primary bg-primary/10' : ''}`}>
-              <ImageIcon className="w-5 h-5" aria-hidden="true" /> Plana
+              <ImageIcon className="w-5 h-5" aria-hidden="true" /> Dibujo
             </button>
           </div>
         )}
@@ -130,13 +135,14 @@ const ProductViewer = ({ product, colorName }) => {
           </div>
         )}
       </div>
-      {showPhoto && (
+      {(showPhoto || (show3d && photo3d)) && (
         <p className="mt-3 text-textMuted">
-          Foto de una prenda real en este color. El tono puede variar con la luz y tu pantalla; el nombre del color es el exacto.
+          {show3d ? 'Prenda real en 3D, hecha con su foto.' : 'Foto de una prenda real en este color.'}
+          {' '}El tono puede variar con la luz y tu pantalla; el nombre del color es el exacto.
           {' '}Foto: <a href={PHOTO_SOURCE.url} target="_blank" rel="noopener noreferrer" className="underline font-semibold text-primary">{PHOTO_SOURCE.name}</a>.
         </p>
       )}
-      {!hasPhoto && mode === 'foto' && (
+      {!photo3d && mode !== '2d' && (
         <p className="mt-3 text-textMuted">Este color aún no tiene foto real; te mostramos la prenda con su color exacto.</p>
       )}
     </div>

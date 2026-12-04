@@ -42,7 +42,7 @@ const PHOTOS = {
   35: { 'Azul medio': '35-azul-medio.jpg', 'Negro': '35-negro.jpg' },
   36: { 'Amarillo mostaza': '36-amarillo-mostaza.jpg', 'Azul marino': '36-azul-marino.jpg' },
   37: { 'Gris oscuro': '37-gris-oscuro.jpg' },
-  38: { 'Verde oliva': '38-verde-oliva.jpg', 'Negro': '38-negro.jpg' },
+  38: { 'Verde oliva': '38-verde-oliva.jpg' },
   39: { 'Turquesa': '39-turquesa.jpg', 'Gris claro': '39-gris-claro.jpg', 'Negro': '39-negro.jpg' },
   40: { 'Azul marino': '40-azul-marino.jpg', 'Rojo burdeos': '40-rojo-burdeos.jpg' },
   41: { 'Crema': '41-crema.jpg', 'Verde botella': '41-verde-botella.jpg' },
@@ -52,6 +52,12 @@ const PHOTOS = {
   45: { 'Beige': '45-beige.jpg', 'Blanco': '45-blanco.jpg' },
   46: { 'Caqui': '46-caqui.jpg', 'Negro': '46-negro.jpg' },
   47: { 'Negro': '47-negro.jpg', 'Rojo': '47-rojo.jpg' },
+};
+
+// Versión recortada (sin fondo) y su silueta, para mostrar la foto real en 3D
+export const photo3dFor = (productId, colorName) => {
+  const file = PHOTOS[productId]?.[colorName];
+  return file ? `${import.meta.env.BASE_URL}fotos/3d/${file.replace('.jpg', '')}` : null;
 };
 
 export const photoFor = (productId, colorName) => {

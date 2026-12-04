@@ -101,12 +101,41 @@ const buildGarment = (product, colorName, bump) => {
   return pivot;
 };
 
+// Foto real en 3D: la silueta recortada de la foto se extruye y la foto se pega en el frente.
+// Así la prenda que se gira es la de la foto, con su tono real.
+// Tamaño máximo en la escena (la cámara ve ~280 de alto y ~225 de ancho); deja margen para girar
+const PHOTO_MAX_H = 215;
+const PHOTO_MAX_W = 175;
+const buildPhotoGarment = (data, texture) => {
+  const s = Math.min(PHOTO_MAX_H / data.h, PHOTO_MAX_W / data.w);
+  const shape = new THREE.Shape();
+  for (let i = 0; i < data.pts.length; i += 2) {
+    const x = data.pts[i] * s; const y = (data.h - data.pts[i + 1]) * s;
+    if (i === 0) shape.moveTo(x, y); else shape.lineTo(x, y);
+  }
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.repeat.set(1 / (data.w * s), 1 / (data.h * s));
+  texture.anisotropy = 4;
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: 6, bevelEnabled: true, bevelThickness: 5, bevelSize: 2.5, bevelSegments: 6, curveSegments: 4,
+  });
+  const face = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.9, metalness: 0 });
+  const edge = new THREE.MeshStandardMaterial({ color: data.side, roughness: 0.95, metalness: 0 });
+  const mesh = new THREE.Mesh(geo, [face, edge]);
+  const box = new THREE.Box3().setFromObject(mesh);
+  const center = box.getCenter(new THREE.Vector3());
+  mesh.position.set(-center.x, -center.y, -center.z);
+  const pivot = new THREE.Group();
+  pivot.add(mesh);
+  return pivot;
+};
+
 const disposeTree = (obj) => obj.traverse((o) => {
   if (o.geometry) o.geometry.dispose();
-  if (o.material) { o.material.map?.dispose(); o.material.dispose(); }
+  (Array.isArray(o.material) ? o.material : o.material ? [o.material] : []).forEach((m) => { m.map?.dispose(); m.dispose(); });
 });
 
-const Garment3D = ({ product, colorName, reducedMotion, onReady, apiRef }) => {
+const Garment3D = ({ product, colorName, photo3d, reducedMotion, onReady, apiRef, onPhotoError }) => {
   const mountRef = useRef(null);
   const stateRef = useRef(null);
 
@@ -200,13 +229,28 @@ const Garment3D = ({ product, colorName, reducedMotion, onReady, apiRef }) => {
   useEffect(() => {
     const st = stateRef.current;
     if (!st) return undefined;
-    const model = buildGarment(product, colorName, st.bump);
-    st.holder.add(model);
-    return () => {
-      st.holder.remove(model);
-      disposeTree(model);
+    let model = null;
+    let cancelled = false;
+    const show = (m) => {
+      if (cancelled) { disposeTree(m); return; }
+      model = m;
+      st.holder.add(m);
     };
-  }, [product, colorName, reducedMotion]);
+    if (photo3d) {
+      Promise.all([
+        fetch(`${photo3d}.json`).then((r) => { if (!r.ok) throw new Error('sin silueta'); return r.json(); }),
+        new THREE.TextureLoader().loadAsync(`${photo3d}.webp`),
+      ])
+        .then(([data, tex]) => show(buildPhotoGarment(data, tex)))
+        .catch(() => { if (!cancelled) { show(buildGarment(product, colorName, st.bump)); onPhotoError?.(); } });
+    } else {
+      show(buildGarment(product, colorName, st.bump));
+    }
+    return () => {
+      cancelled = true;
+      if (model) { st.holder.remove(model); disposeTree(model); }
+    };
+  }, [product, colorName, photo3d, reducedMotion, onPhotoError]);
 
   return <div ref={mountRef} className="w-full h-full cursor-grab active:cursor-grabbing" />;
 };
