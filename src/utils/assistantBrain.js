@@ -36,6 +36,21 @@ const COLOR_WORDS = [
 const SIZE_WORDS = { s: 'S', chica: 'S', pequena: 'S', m: 'M', mediana: 'M', mediano: 'M', l: 'L', grande: 'L', xl: 'XL', extragrande: 'XL' };
 
 const has = (words, list) => list.some((w) => words.includes(w));
+
+// Distancia de edición: tolera errores de escritura o de reconocimiento de voz («pantalom», «camsia»)
+const lev = (a, b) => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j += 1) d[0][j] = j;
+  for (let i = 1; i <= a.length; i += 1) {
+    for (let j = 1; j <= b.length; j += 1) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1); // letras intercambiadas
+    }
+  }
+  return d[a.length][b.length];
+};
+const fuzzyHas = (words, list) => has(words, list) ||
+  words.some((w) => w.length >= 5 && list.some((x) => x.length >= 5 && Math.abs(x.length - w.length) <= 1 && lev(w, x) <= 1));
 const andList = (arr) => (arr.length <= 1 ? arr.join('') : `${arr.slice(0, -1).join(', ')} y ${arr[arr.length - 1]}`);
 const phrase = (text, list) => list.some((p) => text.includes(p));
 
@@ -51,8 +66,8 @@ export const EXAMPLES = [
 export const parseSearch = (text) => {
   const t = normalize(text);
   const words = t.split(/[^a-z0-9]+/).filter(Boolean);
-  const category = CATEGORY_WORDS.find(([, w]) => has(words, w))?.[0];
-  const color = COLOR_WORDS.find(([, w]) => has(words, w))?.[0];
+  const category = CATEGORY_WORDS.find(([, w]) => fuzzyHas(words, w))?.[0];
+  const color = COLOR_WORDS.find(([, w]) => fuzzyHas(words, w))?.[0];
   let size;
   const tallaMatch = t.match(/talla\s+(xl|s|m|l|chica|mediana|mediano|grande|pequena|extragrande)\b/);
   if (tallaMatch) size = SIZE_WORDS[tallaMatch[1]];
@@ -131,6 +146,36 @@ export const think = (text, env = {}) => {
     return { reply: 'Te abro el panel de accesibilidad. En «Ajuste para daltonismo» elige tu tipo. El nombre escrito de cada color siempre es el real.', actions: [{ type: 'openA11y' }] };
   }
 
+  // --- Pago guiado (solo en la pantalla de pago)
+  if (ctx?.type === 'checkout') {
+    const { step, total, savedAddress } = ctx;
+    const STEP_HELP = {
+      1: `Estás en el paso 1 de 3, entrega. Tu dirección guardada es ${savedAddress}. Di «usar mi dirección» para seguir, o completa otra dirección en el formulario.`,
+      2: 'Estás en el paso 2 de 3, pago. Puedes decir «pago contra entrega», «Yape» o «tarjeta».',
+      3: `Estás en el paso 3 de 3, revisión. El total es S/ ${total.toFixed(2)} con envío. Di «confirmar compra» para terminar o «volver» para cambiar algo.`,
+    };
+    if (phrase(t, ['en que paso', 'que me falta', 'donde estoy', 'que hago', 'ayudame a pagar', 'guiame', 'ayuda con el pago'])) {
+      return { reply: STEP_HELP[step], actions: [] };
+    }
+    if (phrase(t, ['volver', 'atras', 'regresar', 'paso anterior']) && step > 1) {
+      return { reply: `Volvimos al paso ${step - 1}.`, actions: [{ type: 'checkout', do: 'back' }] };
+    }
+    if (step === 1 && phrase(t, ['usar mi direccion', 'direccion guardada', 'esa direccion', 'mi casa', 'siguiente', 'continuar', 'continua'])) {
+      return { reply: `Usaré tu dirección guardada. ${STEP_HELP[2]}`, actions: [{ type: 'checkout', do: 'useSavedAddress' }] };
+    }
+    if (step === 2) {
+      const method = phrase(t, ['contra entrega', 'efectivo', 'al recibir']) ? 'cash' : phrase(t, ['yape']) ? 'yape' : phrase(t, ['tarjeta', 'visa', 'credito', 'debito']) ? 'card-1' : null;
+      const names = { cash: 'pago contra entrega', yape: 'Yape', 'card-1': 'la tarjeta Visa terminada en 4242' };
+      if (method) return { reply: `Elegiste ${names[method]}. ${STEP_HELP[3]}`, actions: [{ type: 'checkout', do: 'pay', method }] };
+    }
+    if (step === 3 && phrase(t, ['confirmar compra', 'confirmo la compra', 'confirmar pedido', 'si confirmo'])) {
+      return { reply: `Compra confirmada por S/ ${total.toFixed(2)}. Gracias por comprar en ParaTodos.`, actions: [{ type: 'checkout', do: 'confirm' }] };
+    }
+    if (step === 3 && phrase(t, ['confirmar', 'comprar', 'terminar'])) {
+      return { reply: `Para evitar errores, di exactamente «confirmar compra». El total es S/ ${total.toFixed(2)}.`, actions: [] };
+    }
+  }
+
   // --- Navegación
   if (phrase(t, ['pagar', 'finalizar compra', 'terminar compra', 'checkout'])) {
     if (!env.cart?.items?.length) return { reply: 'Tu carrito está vacío. Primero elige una prenda. ¿Qué buscas?', actions: [], chips: EXAMPLES.slice(0, 2) };
@@ -186,7 +231,15 @@ export const think = (text, env = {}) => {
   }
 
   // --- Búsqueda con filtros en lenguaje natural
-  const filters = parseSearch(text);
+  let filters = parseSearch(text);
+  // Seguimiento: «¿y en azul?», «en talla L», «más baratos» completan la búsqueda anterior
+  const last = env.memory?.lastFilters;
+  const cheaper = phrase(t, ['mas barato', 'mas baratos', 'mas baratas', 'mas economico', 'menos caro']);
+  const isFollowUp = last && !filters.category && (t.startsWith('y ') || words.length <= 4 || cheaper || has(words, ['tambien', 'otra', 'otro', 'mejor']));
+  if (isFollowUp && (filters.color || filters.size || filters.price || cheaper)) {
+    const nextPrice = cheaper ? ([100, 50, 25].find((v) => v < (last.price || 999)) || 25) : undefined;
+    filters = { ...last, ...Object.fromEntries(Object.entries(filters).filter(([, v]) => v)), ...(nextPrice ? { price: nextPrice } : {}) };
+  }
   if (filters.category || filters.color || filters.size || filters.price) {
     const found = countMatches(filters);
     if (found.length === 0) {
@@ -194,11 +247,11 @@ export const think = (text, env = {}) => {
       const relaxed = { ...filters, size: undefined, price: undefined };
       const alt = countMatches(relaxed).length;
       if (alt) {
-        return { reply: `No tengo ${describeFilters(filters)}. Sí tengo ${alt} ${describeFilters(relaxed)} en otras tallas o precios; te las muestro.`, actions: [{ type: 'navigate', to: catalogUrl(relaxed) }] };
+        return { reply: `No tengo ${describeFilters(filters)}. Sí tengo ${alt} ${describeFilters(relaxed)} en otras tallas o precios; te las muestro.`, actions: [{ type: 'navigate', to: catalogUrl(relaxed) }], memory: { lastFilters: relaxed } };
       }
       if (filters.category) {
         const colors = [...new Set(allProducts.filter((p) => p.category === filters.category).flatMap((p) => p.colors.map((c) => familyOf(c.name))))];
-        return { reply: `No tengo ${describeFilters(filters)}. Las ${filters.category.toLowerCase()} vienen en ${andList(colors).toLowerCase()}; te las muestro.`, actions: [{ type: 'navigate', to: catalogUrl({ category: filters.category }) }] };
+        return { reply: `No tengo ${describeFilters(filters)}. Tenemos ${filters.category.toLowerCase()} en ${andList(colors).toLowerCase()}; te los muestro.`, actions: [{ type: 'navigate', to: catalogUrl({ category: filters.category }) }] };
       }
       return { reply: `No tengo ${describeFilters(filters)}. Prueba con otro color o tipo de prenda.`, actions: [] };
     }
@@ -211,6 +264,7 @@ export const think = (text, env = {}) => {
     return {
       reply: `Encontré ${found.length} ${found.length === 1 ? 'opción' : 'opciones'}: ${describeFilters(filters)}. ${found.length <= 3 ? names : `Por ejemplo: ${names}`}. Te las muestro en el catálogo.`,
       actions: [{ type: 'navigate', to: catalogUrl(filters) }],
+      memory: { lastFilters: filters },
     };
   }
 

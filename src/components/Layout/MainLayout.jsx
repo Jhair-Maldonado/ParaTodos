@@ -12,7 +12,7 @@ import useAccessibilityStore from '../../store/accessibilityStore';
 
 const TITLES = {
   '/': 'Inicio', '/catalog': 'Catálogo', '/checkout': 'Pago', '/login': 'Iniciar sesión',
-  '/register': 'Crear cuenta', '/about': 'Nosotros', '/color': 'Identificar color', '/evaluacion': 'Evaluación',
+  '/register': 'Crear cuenta', '/about': 'Nosotros', '/color': 'Identificar color', '/evaluacion': 'Evaluación', '/estudio-360': 'Estudio de fotos 360°',
 };
 
 const MainLayout = () => {

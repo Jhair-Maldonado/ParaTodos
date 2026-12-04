@@ -20,6 +20,7 @@ const ShoppingAssistant = () => {
   const cart = useCartStore();
   const a11y = useAccessibilityStore();
   const [text, setText] = useState('');
+  const memoryRef = useRef({}); // filtros de la última búsqueda, para preguntas de seguimiento
   const inputRef = useRef(null);
   const logRef = useRef(null);
   const viaVoiceRef = useRef(false);
@@ -40,6 +41,7 @@ const ShoppingAssistant = () => {
         if ('highContrast' in c && c.highContrast !== a11y.highContrast) a11y.toggleHighContrast();
         if ('voiceFeedback' in c) a11y.setVoiceFeedback(c.voiceFeedback);
       }
+      if (a.type === 'checkout' && context?.type === 'checkout') context.run(a.do, a.method);
       if (a.type === 'addToCart' && context?.type === 'product') {
         const size = context.selectSize(a.size);
         const color = context.selectedColor || context.product.colors[0];
@@ -56,7 +58,8 @@ const ShoppingAssistant = () => {
     viaVoiceRef.current = false;
     push({ from: 'user', text: value });
     setText('');
-    const result = think(value, { context, cart: { items: cart.items, total: cart.getTotal() }, a11y });
+    const result = think(value, { context, cart: { items: cart.items, total: cart.getTotal() }, a11y, memory: memoryRef.current });
+    if (result.memory) memoryRef.current = { ...memoryRef.current, ...result.memory };
     push({ from: 'bot', text: result.reply, chips: result.chips });
     reportAssistantUse();
     if (result.reply.startsWith('No entendí')) reportUsabilityError();

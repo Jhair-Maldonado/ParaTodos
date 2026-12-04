@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { MessageCircle, Camera, Tags } from 'lucide-react';
 import ProductCard from '../components/Catalog/ProductCard';
-import Garment from '../components/Catalog/Garment';
+import ProductImage from '../components/Catalog/ProductImage';
 import useAccessibilityStore from '../store/accessibilityStore';
 import useAssistantStore from '../store/assistantStore';
 import { allProducts } from '../data/products';
@@ -16,7 +16,7 @@ const HERO = [
 
 const FAMILY_HEX = {
   Negro: '#1e1f24', Blanco: '#ffffff', Gris: '#8a8f96', Azul: '#2f5fc4', Rojo: '#c62828', Verde: '#5b6b2f',
-  Amarillo: '#d9a21b', 'Marrón y beige': '#b98a55', 'Rosado y morado': '#f2b8c6',
+  Amarillo: '#d9a21b', 'Marrón y beige': '#b98a55', 'Rosado y morado': '#f2b8c6', Naranja: '#f0806a',
 };
 
 const HomePage = () => {
@@ -53,7 +53,7 @@ const HomePage = () => {
               return (
                 <div key={h.id} className={`relative bg-background rounded-2xl border-2 border-border p-2 sm:p-4 pt-12 sm:pt-12 ${h.className} motion-reduce:transform-none`}>
                   <span className="tag absolute top-3 left-1 sm:left-2 text-xs sm:text-sm max-w-[calc(100%-0.25rem)]">{h.color}</span>
-                  <Garment product={p} colorName={h.color} className="w-full h-32 md:h-44" />
+                  <ProductImage product={p} colorName={h.color} className="w-full h-32 md:h-44" />
                 </div>
               );
             })}

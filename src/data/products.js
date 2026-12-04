@@ -1,4 +1,6 @@
-export const allProducts = [
+import { moreProducts } from './moreProducts.js';
+
+const baseProducts = [
   { 
     id: 1, 
     name: "Camisa Oxford Clásica", 
@@ -827,3 +829,5 @@ export const allProducts = [
 ];
 
 // Mapear los sizes de objetos a un array simple de strings para compatibilidad con el formato existente en filtros
+
+export const allProducts = [...baseProducts, ...moreProducts];

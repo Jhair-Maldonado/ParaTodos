@@ -39,6 +39,12 @@ const useEvaluationStore = create(
         return { session: done, phase: 'done', sessions: [...s.sessions.filter((x) => x.participant !== done.participant), done] };
       }),
       abort: () => set({ session: null, phase: 'idle', taskIndex: 0 }),
+      // Sesiones hechas en el celular de cada participante y enviadas al equipo
+      importSessions: (incoming) => set((s) => {
+        const byId = Object.fromEntries(s.sessions.map((x) => [x.participant, x]));
+        incoming.forEach((x) => { byId[x.participant] = x; });
+        return { sessions: Object.values(byId) };
+      }),
       removeSession: (participant) => set((s) => ({ sessions: s.sessions.filter((x) => x.participant !== participant) })),
     }),
     { name: 'paratodos-evaluacion' }

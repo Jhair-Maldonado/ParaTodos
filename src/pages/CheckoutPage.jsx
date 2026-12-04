@@ -1,4 +1,5 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
+import useAssistantStore from '../store/assistantStore';
 import { 
   ArrowRight, 
   ArrowLeft, 
@@ -116,6 +117,25 @@ const CheckoutPage = () => {
       scrollToTop();
     }, 800);
   };
+
+  // El asistente puede guiar el pago por voz (ver assistantBrain: «Pago guiado»)
+  const setAssistantContext = useAssistantStore((st) => st.setContext);
+  useEffect(() => {
+    if (isSuccess || items.length === 0) return undefined;
+    setAssistantContext({
+      type: 'checkout', step, total: finalTotal,
+      savedAddress: `${MOCK_SAVED_ADDRESS.address}, ${MOCK_SAVED_ADDRESS.district}`,
+      run: (cmd, arg) => {
+        if (cmd === 'back') { setStep((prev) => Math.max(1, prev - 1)); setErrors({}); }
+        if (cmd === 'useSavedAddress') { setUseSavedAddress(true); setErrors({}); setStep(2); }
+        if (cmd === 'pay') { setSelectedPaymentId(arg); setErrors({}); setStep(3); }
+        if (cmd === 'confirm') handleConfirmPurchase();
+        scrollToTop();
+      },
+    });
+    return () => setAssistantContext(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, finalTotal, isSuccess, items.length]);
 
   const handlePrevStep = () => {
     setStep((prev) => Math.max(1, prev - 1));
