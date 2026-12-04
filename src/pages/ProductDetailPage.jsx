@@ -8,6 +8,7 @@ import { speak, canSpeak } from '../utils/speech';
 import useAssistantStore from '../store/assistantStore';
 import Garment from '../components/Catalog/Garment';
 import ProductViewer from '../components/Catalog/ProductViewer';
+import ReferencePhoto from '../components/Catalog/ReferencePhoto';
 import { colorInfo } from '../data/colorInfo';
 import { productFamilies } from '../utils/colors';
 import { reportUsabilityError } from '../store/evaluationStore';
@@ -120,8 +121,9 @@ const ProductDetailPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
         {/* Columna Izquierda: Visual del Producto */}
-        <section aria-label="Imagen de referencia del producto" className="lg:sticky lg:top-28 self-start">
+        <section aria-label="Imagen de referencia del producto" className="self-start">
           <ProductViewer product={product} colorName={selectedColor?.name} />
+          <ReferencePhoto product={product} colorName={selectedColor?.name} />
         </section>
 
         {/* Columna Derecha: Detalles e Interacción */}
